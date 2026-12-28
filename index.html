@@ -1,0 +1,3084 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self';" />
+  <title>kinet — независимая студия цифровых продуктов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0a0507;
+      --bg-plum: #1b0810;
+      --bg-deep: #0f070b;
+      --surface: rgba(24, 14, 19, 0.78);
+      --surface-strong: rgba(28, 15, 22, 0.92);
+      --surface-soft: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --border-hover: rgba(214, 31, 77, 0.42);
+      --accent-dark: #8c1432;
+      --accent: #c81d48;
+      --accent-bright: #e11d48;
+      --accent-glow: rgba(200, 29, 72, 0.35);
+      --text: #f8f4f5;
+      --text-muted: #b5a6ac;
+      --text-subtle: #7d6c74;
+      --radius-sm: 14px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --font-display: 'Unbounded', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --max-w: 1180px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 90% 55% at 85% -5%, rgba(140, 20, 50, 0.36), transparent 60%),
+        radial-gradient(ellipse 75% 50% at 10% 25%, rgba(92, 14, 38, 0.25), transparent 65%),
+        radial-gradient(ellipse 80% 50% at 90% 70%, rgba(120, 16, 44, 0.22), transparent 65%),
+        linear-gradient(180deg, #0b0508 0%, #0f070b 45%, #0a0507 100%);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    ul { list-style: none; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 2px;
+    }
+
+    /* Ambient floating petals canvas */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.6s var(--ease);
+    }
+    body.animations-on #ambient-canvas {
+      opacity: 1;
+    }
+
+    /* Ambient subtle CSS glow pulse when animations enabled */
+    @keyframes ambientPulse {
+      0%, 100% { filter: brightness(1) saturate(1); }
+      50% { filter: brightness(1.12) saturate(1.15); }
+    }
+    body.animations-on .hero-sakura {
+      animation: ambientPulse 7s ease-in-out infinite;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 768px) {
+      .container { padding: 0 28px; }
+    }
+
+    /* Typography helpers */
+    .display { font-family: var(--font-display); letter-spacing: -0.03em; line-height: 1.08; }
+    .dot { color: var(--accent-bright); }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .eyebrow .slashes {
+      color: var(--accent-bright);
+      font-weight: 800;
+      letter-spacing: -0.08em;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 6.2vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: clamp(14px, 2vw, 17px);
+      max-width: 580px;
+    }
+
+    /* Glass cards */
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      transition: border-color 0.35s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+      position: relative;
+      overflow: hidden;
+    }
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.09), transparent 40%, rgba(200,29,72,0.12));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .glass-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 20px 50px -24px rgba(200, 29, 72, 0.35);
+    }
+
+    /* Pills & buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1;
+      transition: transform 0.25s var(--ease), background 0.25s var(--ease), border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+      white-space: nowrap;
+      min-height: 46px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-bright) 0%, var(--accent-dark) 100%);
+      color: #fff;
+      box-shadow: 0 10px 28px -10px rgba(225, 29, 72, 0.7);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px -8px rgba(225, 29, 72, 0.85);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(225, 29, 72, 0.5);
+      transform: translateY(-2px);
+    }
+    .btn-block { width: 100%; }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding: 12px 0;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px 8px 18px;
+      background: rgba(14, 7, 11, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.85);
+    }
+    .wordmark {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.04em;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 1px;
+    }
+    .wordmark .wm-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--accent-bright);
+      transform: skewX(-16deg);
+      margin-left: 2px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .menu-toggle {
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      transition: all 0.25s var(--ease);
+    }
+    .menu-toggle.is-open {
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      border-color: transparent;
+      color: #fff;
+    }
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+    .lang-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      transition: all 0.2s var(--ease);
+    }
+    .lang-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    /* Dropdown Menu Drawer */
+    .nav-drawer {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      width: calc(100% - 32px);
+      max-width: 1124px;
+      background: rgba(16, 8, 12, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      z-index: 59;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+      box-shadow: 0 28px 60px -20px rgba(0,0,0,0.9);
+    }
+    .nav-drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .nav-drawer-list {
+      display: grid;
+      gap: 6px;
+    }
+    .nav-drawer-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      transition: background 0.2s var(--ease), color 0.2s var(--ease);
+    }
+    .nav-drawer-link:hover {
+      background: rgba(225, 29, 72, 0.14);
+      color: #fff;
+    }
+
+    /* Section spacing */
+    section {
+      padding: 44px 0;
+      position: relative;
+    }
+    @media (min-width: 768px) {
+      section { padding: 72px 0; }
+    }
+
+    /* Hero Section */
+    .hero-section {
+      padding-top: 10px;
+    }
+    .hero-card {
+      position: relative;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background:
+        radial-gradient(ellipse 65% 80% at 88% 28%, rgba(168, 22, 60, 0.44), transparent 62%),
+        radial-gradient(ellipse 60% 60% at 10% 90%, rgba(120, 14, 42, 0.25), transparent 65%),
+        linear-gradient(145deg, rgba(24, 11, 17, 0.94) 0%, rgba(14, 7, 11, 0.96) 100%);
+      padding: 28px 22px 30px;
+      overflow: hidden;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (min-width: 768px) {
+      .hero-card {
+        padding: 58px 54px;
+        min-height: 520px;
+        justify-content: center;
+      }
+    }
+    .hero-sakura {
+      position: absolute;
+      right: -30px;
+      top: -20px;
+      width: 340px;
+      height: 360px;
+      opacity: 0.78;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @media (min-width: 768px) {
+      .hero-sakura {
+        width: 560px;
+        height: 560px;
+        right: -40px;
+        top: -30px;
+        opacity: 0.92;
+      }
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 650px;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(31px, 7.6vw, 62px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      margin-bottom: 18px;
+    }
+    .hero-subtitle {
+      font-size: clamp(14.5px, 2.2vw, 18px);
+      color: var(--text-muted);
+      max-width: 470px;
+      margin-bottom: 26px;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .anim-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      transition: color 0.2s var(--ease);
+    }
+    .anim-toggle-btn:hover { color: #fff; }
+    .anim-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-subtle);
+      transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    body.animations-on .anim-dot {
+      background: var(--accent-bright);
+      box-shadow: 0 0 10px var(--accent-bright);
+    }
+
+    /* Portfolio Section */
+    .portfolio-grid {
+      display: grid;
+      gap: 18px;
+      margin-top: 26px;
+    }
+    @media (min-width: 860px) {
+      .portfolio-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 22px;
+      }
+    }
+    .project-card {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (min-width: 520px) {
+      .project-card {
+        grid-template-columns: 1.05fr 0.95fr;
+        padding: 28px;
+      }
+    }
+    .project-card--indigo {
+      background: linear-gradient(145deg, rgba(24, 18, 44, 0.88) 0%, rgba(16, 11, 24, 0.94) 100%);
+    }
+    .project-card--amber {
+      background: linear-gradient(145deg, rgba(46, 22, 16, 0.88) 0%, rgba(20, 11, 13, 0.94) 100%);
+    }
+    .project-title {
+      font-family: var(--font-display);
+      font-size: clamp(21px, 3.2vw, 27px);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .project-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Phone mockup inside portfolio card */
+    .phone-mock {
+      background: #0c0912;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.85);
+    }
+    .phone-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 10px;
+    }
+    .phone-orb {
+      width: 100%;
+      height: 82px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 60% 35%, #a78bfa, #3b0764 58%, #0f0a1f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .phone-burger-bg {
+      background: radial-gradient(circle at 50% 45%, #b45309 0%, #451a03 65%, #1c0b05 100%);
+    }
+    .phone-title {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .phone-mini-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .phone-mini-btn--crimson { background: var(--accent-bright); }
+    .phone-progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .phone-progress-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .phone-progress-fill {
+      height: 100%;
+      width: 22%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      transition: width 0.35s var(--ease);
+    }
+    .phone-nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 9px;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Accordion utility (grid-template-rows smooth height) */
+    .accordion-card {
+      margin-top: 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: border-color 0.25s var(--ease);
+    }
+    .accordion-card:hover { border-color: var(--border-hover); }
+    .accordion-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 22px;
+      text-align: left;
+      font-weight: 700;
+    }
+    .accordion-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 16px;
+      flex-shrink: 0;
+      transition: transform 0.3s var(--ease), background 0.3s var(--ease);
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+      background: rgba(225, 29, 72, 0.22);
+      color: #fff;
+    }
+    .accordion-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s var(--ease);
+    }
+    .accordion-item.open .accordion-panel {
+      grid-template-rows: 1fr;
+    }
+    .accordion-panel-inner {
+      overflow: hidden;
+    }
+    .accordion-content {
+      padding: 0 22px 22px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Extra concepts grid */
+    .concepts-grid {
+      display: grid;
+      gap: 14px;
+      padding-top: 6px;
+    }
+    @media (min-width: 720px) {
+      .concepts-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .concept-card {
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .concept-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Pricing Section */
+    .tabs-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 24px 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .tabs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .tab-pill {
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.25s var(--ease);
+    }
+    .tab-pill:hover {
+      border-color: var(--border-strong);
+      color: #fff;
+    }
+    .tab-pill.active {
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 24px -10px rgba(225, 29, 72, 0.75);
+    }
+    .packages-grid {
+      display: grid;
+      gap: 16px;
+      transition: opacity 0.25s var(--ease);
+    }
+    @media (min-width: 680px) {
+      .packages-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1100px) {
+      .packages-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .pkg-card {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .pkg-name {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .pkg-price {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .pkg-price small {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .pkg-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .pkg-desc {
+      font-size: 13.5px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .pkg-scope-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .pkg-scope-list {
+      padding: 10px 4px 2px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: grid;
+      gap: 6px;
+    }
+    .pkg-scope-list li::before {
+      content: '• ';
+      color: var(--accent-bright);
+      font-weight: 800;
+    }
+    .pricing-actions {
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .addon-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    .addon-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+    .addon-table tr:last-child { border-bottom: none; }
+    .addon-table td {
+      padding: 11px 0;
+      font-size: 13.5px;
+    }
+    .addon-table td:last-child {
+      text-align: right;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      padding-left: 12px;
+    }
+
+    /* Process Section */
+    .process-wrap {
+      position: relative;
+    }
+    .process-watermark {
+      position: absolute;
+      right: 10px;
+      top: -28px;
+      font-family: var(--font-display);
+      font-size: clamp(92px, 22vw, 190px);
+      font-weight: 800;
+      color: rgba(225, 29, 72, 0.06);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+    .process-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 26px;
+      position: relative;
+      z-index: 1;
+    }
+    .process-item {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(20, 12, 16, 0.72);
+      transition: background 0.35s var(--ease), border-color 0.35s var(--ease);
+      overflow: hidden;
+    }
+    .process-item.open {
+      background: linear-gradient(95deg, rgba(168, 22, 58, 0.36) 0%, rgba(24, 12, 18, 0.9) 70%);
+      border-color: rgba(225, 29, 72, 0.45);
+    }
+    .process-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      text-align: left;
+    }
+    .process-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .process-num {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+    .process-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .process-sign {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--accent-bright);
+      flex-shrink: 0;
+    }
+    .process-body {
+      padding: 0 22px 20px 56px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* About Section */
+    .about-grid {
+      display: grid;
+      gap: 18px;
+      margin-top: 24px;
+    }
+    @media (min-width: 768px) {
+      .about-grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .monogram-showcase {
+      background: #f8f4f5;
+      color: #0b0508;
+      border-radius: var(--radius-lg);
+      padding: 40px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 18px 0 28px;
+      box-shadow: 0 20px 50px -24px rgba(255,255,255,0.2);
+    }
+    .meaning-card {
+      padding: 24px;
+    }
+    .meaning-word {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .meaning-word span { color: var(--accent-bright); }
+    .approach-card {
+      padding: 26px;
+      margin-top: 22px;
+    }
+    .approach-row {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .approach-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .approach-row h4 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+    .approach-row p { font-size: 14px; color: var(--text-muted); }
+
+    .beliefs-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    @media (min-width: 768px) {
+      .beliefs-list { grid-template-columns: repeat(2, 1fr); }
+    }
+    .belief-item {
+      padding: 18px 20px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .belief-num {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      padding-top: 2px;
+    }
+    .belief-item h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .belief-item p { font-size: 13.5px; color: var(--text-muted); }
+
+    .guarantees-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    @media (min-width: 768px) {
+      .guarantees-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .guarantee-item { padding: 20px; }
+    .guarantee-item h4 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .guarantee-item p { font-size: 13.5px; color: var(--text-muted); }
+
+    .motto-banner {
+      margin-top: 22px;
+      padding: 32px 24px;
+      background:
+        radial-gradient(circle at 80% 30%, rgba(200, 29, 72, 0.3), transparent 60%),
+        linear-gradient(145deg, rgba(28, 14, 21, 0.94), rgba(14, 7, 11, 0.96));
+    }
+
+    /* Contact Section */
+    .contact-cta {
+      position: relative;
+      padding: 38px 24px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 22px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(200, 29, 72, 0.28), transparent 60%),
+        rgba(20, 11, 16, 0.9);
+      border: 1px solid var(--border);
+    }
+    .contact-watermark {
+      position: absolute;
+      right: -14px;
+      bottom: -24px;
+      font-family: var(--font-display);
+      font-size: clamp(68px, 16vw, 150px);
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.04);
+      line-height: 0.9;
+      pointer-events: none;
+      user-select: none;
+    }
+    .form-card {
+      padding: 26px 22px;
+    }
+    @media (min-width: 768px) {
+      .form-card { padding: 36px; }
+    }
+    .form-grid {
+      display: grid;
+      gap: 16px;
+    }
+    @media (min-width: 768px) {
+      .form-grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .field-group { display: grid; gap: 6px; }
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 5, 8, 0.72);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      font-size: 14px;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .field-select option {
+      background: #140a0f;
+      color: #fff;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      outline: none;
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
+    }
+    .field-textarea { resize: vertical; min-height: 110px; }
+    .field-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+    .field-error {
+      font-size: 12px;
+      color: #fb7185;
+      min-height: 16px;
+    }
+    /* Anti-spam honeypot */
+    .hp-field {
+      position: absolute !important;
+      left: -9999px !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .checkbox-row input {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: rgba(10,5,8,0.8);
+      flex-shrink: 0;
+      margin-top: 2px;
+      position: relative;
+      cursor: pointer;
+    }
+    .checkbox-row input:checked {
+      background: var(--accent-bright);
+      border-color: var(--accent-bright);
+    }
+    .checkbox-row input:checked::after {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 1px;
+      width: 5px;
+      height: 10px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    .inline-link {
+      color: #fff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      font-size: inherit;
+    }
+    .form-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .confirm-box {
+      text-align: center;
+      padding: 20px 8px;
+    }
+    .ticket-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.2);
+      border: 1px solid rgba(225, 29, 72, 0.5);
+      color: #fda4af;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .confirm-summary {
+      text-align: left;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin: 18px 0;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 48px 0 90px;
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 2;
+    }
+    .footer-grid {
+      display: grid;
+      gap: 28px;
+      margin-top: 26px;
+    }
+    @media (min-width: 768px) {
+      .footer-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .footer-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+      margin-bottom: 12px;
+    }
+    .footer-links {
+      display: grid;
+      gap: 9px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .footer-links a:hover, .footer-links button:hover { color: #fff; }
+    .footer-bottom {
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-subtle);
+    }
+
+    /* Floating Action Button */
+    .fab-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 70;
+    }
+    .fab-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(18, 9, 14, 0.92);
+      border: 2px solid var(--accent-bright);
+      box-shadow: 0 0 24px rgba(225, 29, 72, 0.55), 0 12px 24px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: transform 0.25s var(--ease);
+    }
+    .fab-btn:hover { transform: scale(1.06); }
+    .fab-menu {
+      position: absolute;
+      right: 0;
+      bottom: 68px;
+      min-width: 220px;
+      background: rgba(20, 10, 15, 0.96);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: grid;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+      box-shadow: 0 22px 48px -12px rgba(0,0,0,0.85);
+    }
+    .fab-wrap.open .fab-menu {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .fab-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: left;
+    }
+    .fab-item:hover { background: rgba(225, 29, 72, 0.16); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 2, 4, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease);
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #140a0f;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: relative;
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.25s var(--ease);
+      box-shadow: 0 30px 70px -20px rgba(0,0,0,0.95);
+    }
+    .modal-backdrop.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: rgba(225, 29, 72, 0.35); }
+
+    /* Interactive demos inside modal */
+    .demo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover { background: var(--accent-bright); }
+    .calc-result {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(168,22,58,0.28), rgba(20,10,15,0.9));
+      border: 1px solid rgba(225,29,72,0.45);
+      text-align: center;
+    }
+    .calc-price {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 4vw, 28px);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .calc-days { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+    .check-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .check-chip {
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .check-chip.active {
+      background: rgba(225,29,72,0.22);
+      border-color: var(--accent-bright);
+      color: #fff;
+    }
+
+    /* Cookie Banner */
+    .cookie-banner {
+      position: fixed;
+      left: 16px;
+      right: 84px;
+      bottom: 18px;
+      max-width: 520px;
+      z-index: 65;
+      background: rgba(18, 9, 14, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      box-shadow: 0 18px 40px -14px rgba(0,0,0,0.85);
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+    .cookie-banner.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px);
+    }
+    .cookie-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 120;
+      background: rgba(24, 12, 18, 0.96);
+      border: 1px solid rgba(225, 29, 72, 0.55);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#top" class="wordmark" aria-label="kinet home">kinet<span class="wm-dot"></span></a>
+        <div class="header-actions">
+          <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="nav-drawer" data-i18n="menu">Меню</button>
+          <div class="lang-pill" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn active" data-lang="ru">RU</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Overlay Navigation Drawer -->
+  <nav id="nav-drawer" class="nav-drawer" aria-label="Main navigation">
+    <ul class="nav-drawer-list">
+      <li><a href="#portfolio" class="nav-drawer-link"><span data-i18n="nav_portfolio">Портфолио</span><span>↗</span></a></li>
+      <li><a href="#pricing" class="nav-drawer-link"><span data-i18n="nav_pricing">Услуги и цены</span><span>↗</span></a></li>
+      <li><a href="#process" class="nav-drawer-link"><span data-i18n="nav_process">Процесс</span><span>↗</span></a></li>
+      <li><a href="#about" class="nav-drawer-link"><span data-i18n="nav_about">О студии</span><span>↗</span></a></li>
+      <li><a href="#contact" class="nav-drawer-link"><span data-i18n="nav_contact">Контакты</span><span>↗</span></a></li>
+    </ul>
+  </nav>
+
+  <main id="top">
+    <!-- 1. Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-card reveal visible">
+          <!-- Layered crimson sakura SVG artwork -->
+          <svg class="hero-sakura" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M510 60 C420 110, 350 155, 290 220 C250 265, 210 285, 160 315" stroke="#4a0e22" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+            <path d="M390 130 C370 190, 340 230, 310 275" stroke="#3c0b1b" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+            <path d="M335 170 C280 150, 240 120, 195 95" stroke="#5a1129" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+            <g opacity="0.9">
+              <circle cx="385" cy="115" r="24" fill="#c81d48" fill-opacity="0.55"/>
+              <circle cx="408" cy="100" r="18" fill="#e11d48" fill-opacity="0.48"/>
+              <circle cx="368" cy="96" r="16" fill="#9f1239" fill-opacity="0.6"/>
+              <circle cx="388" cy="112" r="5" fill="#fecdd3" fill-opacity="0.8"/>
+            </g>
+            <g opacity="0.88">
+              <circle cx="308" cy="196" r="30" fill="#be123c" fill-opacity="0.52"/>
+              <circle cx="332" cy="182" r="20" fill="#e11d48" fill-opacity="0.46"/>
+              <circle cx="288" cy="180" r="20" fill="#881337" fill-opacity="0.55"/>
+              <circle cx="310" cy="222" r="18" fill="#9f1239" fill-opacity="0.5"/>
+              <circle cx="310" cy="198" r="6" fill="#ffe4e6" fill-opacity="0.85"/>
+            </g>
+            <g opacity="0.85">
+              <circle cx="440" cy="210" r="26" fill="#9f1239" fill-opacity="0.48"/>
+              <circle cx="460" cy="196" r="18" fill="#e11d48" fill-opacity="0.42"/>
+              <circle cx="444" cy="210" r="5" fill="#fda4af" fill-opacity="0.75"/>
+            </g>
+            <g opacity="0.82">
+              <circle cx="222" cy="112" r="22" fill="#be123c" fill-opacity="0.46"/>
+              <circle cx="240" cy="98" r="15" fill="#e11d48" fill-opacity="0.4"/>
+              <circle cx="224" cy="110" r="4" fill="#fecdd3" fill-opacity="0.75"/>
+            </g>
+            <g opacity="0.78">
+              <circle cx="246" cy="272" r="20" fill="#9f1239" fill-opacity="0.48"/>
+              <circle cx="264" cy="260" r="14" fill="#e11d48" fill-opacity="0.42"/>
+              <circle cx="248" cy="270" r="4" fill="#fecdd3" fill-opacity="0.7"/>
+            </g>
+            <g opacity="0.72">
+              <ellipse cx="180" cy="200" rx="9" ry="5" transform="rotate(-35 180 200)" fill="#e11d48" fill-opacity="0.55"/>
+              <ellipse cx="350" cy="310" rx="10" ry="5" transform="rotate(28 350 310)" fill="#be123c" fill-opacity="0.5"/>
+              <ellipse cx="290" cy="70" rx="8" ry="4" transform="rotate(42 290 70)" fill="#fb7185" fill-opacity="0.45"/>
+              <ellipse cx="140" cy="360" rx="9" ry="4" transform="rotate(-18 140 360)" fill="#be123c" fill-opacity="0.45"/>
+            </g>
+          </svg>
+
+          <div class="hero-content">
+            <div class="eyebrow"><span class="slashes">//</span> <span data-i18n="hero_eyebrow">НЕЗАВИСИМАЯ СТУДИЯ ЦИФРОВЫХ ПРОДУКТОВ</span></div>
+            <h1 class="hero-title"><span data-i18n="hero_title">создаём цифровые продукты</span><span class="dot">.</span></h1>
+            <p class="hero-subtitle" data-i18n="hero_subtitle">Разрабатываем сайты, мини-приложения и ботов для Telegram. Ведём проект от идеи и дизайна до запуска.</p>
+            <div class="hero-cta-row">
+              <a href="#contact" class="btn btn-primary" data-i18n="cta_discuss">Обсудить проект</a>
+              <a href="#portfolio" class="btn btn-secondary" data-i18n="cta_work">Наши работы</a>
+            </div>
+            <button type="button" id="anim-toggle" class="anim-toggle-btn" aria-pressed="false">
+              <span class="anim-dot"></span>
+              <span id="anim-toggle-label" data-i18n="anim_on">Включить анимации</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Portfolio Section -->
+    <section id="portfolio">
+      <div class="container">
+        <div class="reveal">
+          <h2 class="section-title"><span data-i18n="portfolio_title">Наши работы</span><span class="dot">.</span></h2>
+        </div>
+
+        <div class="portfolio-grid">
+          <!-- Featured 1: Нейроцех -->
+          <article class="glass-card project-card project-card--indigo reveal">
+            <div>
+              <h3 class="project-title" data-i18n="p1_title">Нейроцех</h3>
+              <p class="project-desc" data-i18n="p1_desc">Обучение, материалы и подписка в Telegram</p>
+              <button type="button" class="btn btn-secondary" data-open-modal="neuro-modal" data-i18n="p1_btn">Открыть Mini App</button>
+            </div>
+            <div class="phone-mock" aria-hidden="true">
+              <div class="phone-bar">
+                <span>Нейроцех</span>
+                <span>TG</span>
+              </div>
+              <div class="phone-orb">
+                <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="22" stroke="#e9d5ff" stroke-width="3" opacity="0.8"/>
+                  <ellipse cx="32" cy="32" rx="28" ry="10" transform="rotate(-24 32 32)" stroke="#f472b6" stroke-width="3"/>
+                  <circle cx="32" cy="32" r="8" fill="#ffffff" fill-opacity="0.9"/>
+                </svg>
+              </div>
+              <div class="phone-title" data-i18n="p1_mock_title">Идеи обретают форму</div>
+              <div class="phone-mini-btn" data-i18n="p1_mock_btn">Открыть материалы</div>
+              <div class="phone-progress-row">
+                <span data-i18n="p1_mock_sub">Моя подписка</span>
+                <span id="mock-progress-text">22%</span>
+              </div>
+              <div class="phone-progress-track">
+                <div class="phone-progress-fill" id="mock-progress-bar"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Featured 2: Burger House -->
+          <article class="glass-card project-card project-card--amber reveal">
+            <div>
+              <h3 class="project-title">Burger House</h3>
+              <p class="project-desc" data-i18n="p2_desc">Цифровое меню, корзина и управление заказами</p>
+              <button type="button" class="btn btn-secondary" data-open-modal="burger-modal" data-i18n="p2_btn">Открыть кейс</button>
+            </div>
+            <div class="phone-mock" aria-hidden="true">
+              <div class="phone-bar">
+                <span>BURGER HOUSE</span>
+                <span>●</span>
+              </div>
+              <div class="phone-orb phone-burger-bg">
+                <svg width="64" height="54" viewBox="0 0 64 54" fill="none">
+                  <path d="M12 24 C12 10, 52 10, 52 24 Z" fill="#f59e0b"/>
+                  <circle cx="24" cy="17" r="1.6" fill="#fef3c7"/>
+                  <circle cx="34" cy="15" r="1.6" fill="#fef3c7"/>
+                  <circle cx="42" cy="18" r="1.6" fill="#fef3c7"/>
+                  <path d="M10 27 Q20 31 32 27 T54 27" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="11" y="30" width="42" height="7" rx="3.5" fill="#78350f"/>
+                  <rect x="12" y="38" width="40" height="7" rx="3.5" fill="#d97706"/>
+                </svg>
+              </div>
+              <div class="phone-title" data-i18n="p2_mock_title">Бургеры и закуски</div>
+              <div class="phone-mini-btn phone-mini-btn--crimson" data-i18n="p2_mock_btn">Смотреть меню</div>
+              <div class="phone-nav-tabs">
+                <span data-i18n="p2_nav_home">Главная</span>
+                <span style="color:#fff;font-weight:700;" data-i18n="p2_nav_menu">Меню</span>
+                <span data-i18n="p2_nav_cart">Корзина</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Expandable Extra Projects Accordion -->
+        <div class="accordion-card accordion-item reveal" id="more-projects-acc">
+          <button type="button" class="accordion-trigger" aria-expanded="false">
+            <div>
+              <div style="font-size:16px;" data-i18n="more_projects_title">Больше проектов</div>
+              <div style="font-size:12.5px;color:var(--text-muted);font-weight:500;" data-i18n="more_projects_sub">Интерактивные концепты</div>
+            </div>
+            <span class="accordion-chevron">⌄</span>
+          </button>
+          <div class="accordion-panel">
+            <div class="accordion-panel-inner">
+              <div class="accordion-content">
+                <div class="concepts-grid">
+                  <div class="concept-card">
+                    <div>
+                      <div class="concept-tag">B2B SaaS</div>
+                      <h4 style="font-family:var(--font-display);font-size:18px;margin:6px 0 8px;">Pulse Analytics</h4>
+                      <p data-i18n="c1_desc">Дашборд продуктовых метрик с когортным анализом, ролями доступа и автоотчётами в Telegram.</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary" data-open-concept="pulse" data-i18n="view_concept">Смотреть разбор</button>
+                  </div>
+                  <div class="concept-card">
+                    <div>
+                      <div class="concept-tag">Telegram Mini App</div>
+                      <h4 style="font-family:var(--font-display);font-size:18px;margin:6px 0 8px;">Velvet Shop</h4>
+                      <p data-i18n="c2_desc">Каталог одежды с фильтрами размеров, корзиной и быстрой оплатой внутри Telegram.</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary" data-open-concept="velvet" data-i18n="view_concept">Смотреть разбор</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Pricing Section -->
+    <section id="pricing">
+      <div class="container">
+        <div class="reveal">
+          <div class="eyebrow"><span class="slashes">//</span> <span data-i18n="pricing_eyebrow">СТОИМОСТЬ</span></div>
+          <h2 class="section-title"><span data-i18n="pricing_title">Прайс</span><span class="dot">.</span></h2>
+          <p class="section-subtitle" data-i18n="pricing_sub">Выберите услугу и пакет, чтобы увидеть предварительную стоимость.</p>
+        </div>
+
+        <div class="tabs-label" data-i18n="project_type">Тип проекта</div>
+        <div class="tabs-row" id="pricing-tabs" role="tablist"></div>
+
+        <div class="packages-grid" id="packages-grid" role="tabpanel"></div>
+
+        <div class="pricing-actions reveal">
+          <button type="button" class="btn btn-primary btn-block" data-open-modal="calc-modal" data-i18n="calc_open_btn">Рассчитать стоимость</button>
+
+          <div class="accordion-card accordion-item" style="margin-top:0;">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <div>
+                <div style="font-size:15px;" data-i18n="addons_title">Дополнительные услуги</div>
+                <div style="font-size:12px;color:var(--text-muted);font-weight:500;" data-i18n="addons_sub">Домен, сервер, лицензии и сторонние сервисы оплачиваются отдельно</div>
+              </div>
+              <span class="accordion-chevron">⌄</span>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-panel-inner">
+                <div class="accordion-content">
+                  <table class="addon-table">
+                    <tbody>
+                      <tr><td data-i18n="addon_1">Копирайтинг и структура смыслов</td><td>от 6 000 ₽</td></tr>
+                      <tr><td data-i18n="addon_2">Базовая SEO-оптимизация и мета-теги</td><td>от 5 000 ₽</td></tr>
+                      <tr><td data-i18n="addon_3">Логотип и мини-айдентика</td><td>от 14 000 ₽</td></tr>
+                      <tr><td data-i18n="addon_4">Подключение аналитики и целей</td><td>от 4 500 ₽</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-card accordion-item" style="margin-top:0;">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <div style="font-size:15px;" data-i18n="terms_title">Условия работы</div>
+              <span class="accordion-chevron">⌄</span>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-panel-inner">
+                <div class="accordion-content">
+                  <ul class="pkg-scope-list">
+                    <li data-i18n="term_1">Оплата делится на этапы: 50% предоплата / 50% перед релизом (либо по согласованным спринтам).</li>
+                    <li data-i18n="term_2">После сдачи передаём исходный код, репозиторий и все согласованные доступы.</li>
+                    <li data-i18n="term_3">30 дней бесплатной технической поддержки и исправления возможных багов после запуска.</li>
+                    <li data-i18n="term_4">Домен, хостинг и платные API оформляются напрямую на вас для полной свободы владения.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Process Section -->
+    <section id="process">
+      <div class="container process-wrap">
+        <div class="process-watermark" aria-hidden="true">04</div>
+        <div class="reveal">
+          <div class="eyebrow"><span class="slashes">//</span> 04 / <span data-i18n="process_eyebrow">ПРОЦЕСС</span></div>
+          <h2 class="section-title"><span data-i18n="process_title">От идеи до запуска</span><span class="dot">.</span></h2>
+        </div>
+
+        <div class="process-list" id="process-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. About Section -->
+    <section id="about">
+      <div class="container">
+        <div class="reveal">
+          <div class="eyebrow"><span class="slashes">//</span> <span data-i18n="about_eyebrow">О СТУДИИ</span></div>
+          <h2 class="section-title"><span data-i18n="about_title">Два взгляда. Одна философия</span><span class="dot">.</span></h2>
+          <p class="section-subtitle" data-i18n="about_intro">kinet — независимая цифровая студия, где сильная инженерия встречается с ясным дизайном. Мы одинаково внимательно делаем и компактную визитку, и сложный цифровой продукт под ключ.</p>
+        </div>
+
+        <div class="reveal" style="margin-top:34px;">
+          <h3 class="display" style="font-size:clamp(22px,4.5vw,32px);margin-bottom:10px;" data-i18n="about_sign_title">Больше, чем две буквы.</h3>
+          <p class="section-subtitle" data-i18n="about_sign_desc">В основе знака kinet — две встречные формы «kᴎ». Одна олицетворяет замысел и направление, другая — воплощение в чистом рабочем коде.</p>
+          <div class="monogram-showcase">
+            <svg width="220" height="88" viewBox="0 0 220 88" fill="none" aria-label="kinet monogram kᴎ">
+              <text x="18" y="68" fill="#0b0508" font-family="Unbounded, sans-serif" font-size="68" font-weight="800">k</text>
+              <g transform="translate(198, 0) scale(-1, 1)">
+                <text x="12" y="68" fill="#0b0508" font-family="Unbounded, sans-serif" font-size="68" font-weight="800">N</text>
+              </g>
+              <rect x="188" y="54" width="16" height="14" rx="2" fill="#e11d48" transform="skewX(-14)"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <h3 class="display" style="font-size:clamp(22px,4.5vw,32px);margin-bottom:8px;" data-i18n="about_name_title">Имя со смыслом.</h3>
+          <p class="section-subtitle" data-i18n="about_name_sub">Читается «кинет» — пространство, в котором идеи получают движение и становятся реальным продуктом.</p>
+          <div class="about-grid about-grid-2">
+            <div class="glass-card meaning-card">
+              <div class="meaning-word">kin<span>.</span></div>
+              <p style="font-size:14px;color:var(--text-muted);" data-i18n="about_kin">Движение и острота мышления. Желание понять задачу глубже и выйти за рамки шаблонов.</p>
+            </div>
+            <div class="glass-card meaning-card">
+              <div class="meaning-word">et<span>.</span></div>
+              <p style="font-size:14px;color:var(--text-muted);" data-i18n="about_et">Возможность действовать и создавать. Превращаем идею в живой работающий продукт.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card approach-card reveal">
+          <div class="eyebrow"><span class="slashes">//</span> <span data-i18n="approach_eyebrow">НАШ ПОДХОД</span></div>
+          <h3 class="display" style="font-size:clamp(22px,4.5vw,30px);margin-bottom:14px;" data-i18n="approach_title">У каждой детали есть задача.</h3>
+          <div class="approach-row">
+            <h4 data-i18n="ap1_t">Сначала — смысл</h4>
+            <p data-i18n="ap1_d">Начинаем с вопроса: какую задачу должен решить продукт и как пользователю быстрее получить результат.</p>
+          </div>
+          <div class="approach-row">
+            <h4 data-i18n="ap2_t">Затем — форма</h4>
+            <p data-i18n="ap2_d">Типографика, цвет, отступы и анимации помогают сделать сложное понятным и выражают характер бренда.</p>
+          </div>
+          <div class="approach-row">
+            <h4 data-i18n="ap3_t">В итоге — результат</h4>
+            <p data-i18n="ap3_d">Удобный, быстрый и защищённый продукт, который готов к трафику, продажам и дальнейшему росту.</p>
+          </div>
+        </div>
+
+        <div class="reveal" style="margin-top:34px;">
+          <h3 class="display" style="font-size:clamp(22px,4.5vw,32px);" data-i18n="beliefs_title">То, во что мы верим<span class="dot">.</span></h3>
+          <div class="beliefs-list" id="beliefs-list"></div>
+        </div>
+
+        <div class="reveal" style="margin-top:34px;">
+          <h3 class="display" style="font-size:clamp(22px,4.5vw,32px);" data-i18n="guarantees_title">Наши гарантии<span class="dot">.</span></h3>
+          <div class="guarantees-grid">
+            <div class="glass-card guarantee-item">
+              <h4 data-i18n="g1_t">Выгодная цена</h4>
+              <p data-i18n="g1_d">Адекватно оцениваем рынок и заранее согласуем бюджет без скрытых наценок.</p>
+            </div>
+            <div class="glass-card guarantee-item">
+              <h4 data-i18n="g2_t">Прозрачная стоимость</h4>
+              <p data-i18n="g2_d">Фиксируем объём, функциональность и итоговую смету до старта разработки.</p>
+            </div>
+            <div class="glass-card guarantee-item">
+              <h4 data-i18n="g3_t">Согласованные сроки</h4>
+              <p data-i18n="g3_d">Держим в курсе на каждом этапе и предупреждаем о любых рисках заранее.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card motto-banner reveal">
+          <h3 class="display" style="font-size:clamp(24px,5vw,38px);margin-bottom:10px;"><span data-i18n="motto_title">Задумано — работает</span><span class="dot">.</span></h3>
+          <p class="section-subtitle" data-i18n="motto_desc">Между идеей и работающим продуктом стоит понятный процесс: исследование, дизайн, разработка, проверка и запуск.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Contact Section -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact-cta reveal">
+          <div class="contact-watermark" aria-hidden="true">kinet</div>
+          <h2 class="section-title"><span data-i18n="contact_cta_title">Всё начинается с идеи</span><span class="dot">.</span></h2>
+          <p class="section-subtitle" style="margin-bottom:22px;" data-i18n="contact_cta_sub">Расскажите нам о своей. Давайте сделаем её реальностью.</p>
+          <button type="button" id="focus-form-btn" class="btn btn-primary" data-i18n="cta_discuss">Обсудить проект</button>
+        </div>
+
+        <div class="glass-card form-card reveal">
+          <h3 class="display" style="font-size:clamp(22px,4.5vw,30px);margin-bottom:22px;" data-i18n="form_heading">Заявка на проект</h3>
+
+          <form id="brief-form" novalidate>
+            <!-- Anti-spam honeypot -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="company_website">Company Website</label>
+              <input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form-grid">
+              <div class="form-grid form-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="field-name" data-i18n="label_name">Имя</label>
+                  <input class="field-input" type="text" id="field-name" name="name" maxlength="80" placeholder="Александр" required />
+                  <div class="field-error" id="err-name"></div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="field-method" data-i18n="label_method">Предпочтительный способ связи</label>
+                  <select class="field-select" id="field-method" name="method">
+                    <option value="email" data-i18n="method_email">Электронная почта</option>
+                    <option value="telegram">Telegram</option>
+                    <option value="max">MAX</option>
+                    <option value="phone" data-i18n="method_phone">Телефон</option>
+                  </select>
+                  <div class="field-error"></div>
+                </div>
+              </div>
+
+              <div class="form-grid form-grid-2">
+                <div class="field-group">
+                  <label class="field-label" id="contact-value-label" for="field-contact" data-i18n="label_email">Электронная почта</label>
+                  <input class="field-input" type="email" id="field-contact" name="contact" maxlength="120" placeholder="you@example.com" required />
+                  <div class="field-error" id="err-contact"></div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="field-service" data-i18n="label_service">Услуга</label>
+                  <select class="field-select" id="field-service" name="service"></select>
+                  <div class="field-error"></div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="field-comment" data-i18n="label_comment">Комментарий к проекту (необязательно)</label>
+                <textarea class="field-textarea" id="field-comment" name="comment" maxlength="1000" placeholder="Коротко о задаче, сроках и ориентире по бюджету..."></textarea>
+                <div class="field-meta">
+                  <span id="err-comment" style="color:#fb7185;"></span>
+                  <span id="comment-counter">0 / 1000</span>
+                </div>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="field-consent" required />
+                <span>
+                  <span data-i18n="consent_text">Даю согласие на обработку персональных данных.</span>
+                  <button type="button" class="inline-link" data-open-legal="privacy" data-i18n="privacy_link">Политика конфиденциальности</button>
+                </span>
+              </label>
+              <div class="field-error" id="err-consent"></div>
+
+              <div>
+                <button type="submit" id="submit-btn" class="btn btn-primary btn-block" data-i18n="submit_btn">Отправить заявку</button>
+                <div class="form-note" data-i18n="form_security_note">Для боевой отправки в Telegram/почту форма готова к подключению через серверный прокси-обработчик (API-ключи хранятся только на сервере).</div>
+              </div>
+            </div>
+          </form>
+
+          <div id="brief-confirmation" class="confirm-box" hidden>
+            <div class="ticket-badge" id="ticket-code">#KN-0000</div>
+            <h4 class="display" style="font-size:22px;margin-bottom:8px;" data-i18n="confirm_title">Заявка принята!</h4>
+            <p style="font-size:14px;color:var(--text-muted);" data-i18n="confirm_sub">Мы сохранили ваш бриф локально в демо-режиме. В боевой версии данные уходят через защищённый серверный шлюз.</p>
+            <div class="confirm-summary" id="confirm-summary"></div>
+            <button type="button" id="reset-form-btn" class="btn btn-secondary" data-i18n="confirm_again">Отправить ещё одну заявку</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <a href="#top" class="wordmark">kinet<span class="wm-dot"></span></a>
+      <div class="footer-grid">
+        <div>
+          <div class="footer-title" data-i18n="footer_contacts">Контакты</div>
+          <div class="footer-links">
+            <button type="button" id="copy-email-btn" style="text-align:left;">hello@kinet.studio</button>
+            <a href="#contact">Telegram</a>
+            <a href="#contact">MAX</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title" data-i18n="footer_nav">Навигация</div>
+          <div class="footer-links">
+            <a href="#pricing" data-i18n="nav_pricing">Услуги и цены</a>
+            <a href="#pricing" data-i18n="footer_sites">Разработка сайтов</a>
+            <a href="#portfolio">Telegram Mini Apps</a>
+            <a href="#about" data-i18n="nav_about">О студии</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title" data-i18n="footer_docs">Документы</div>
+          <div class="footer-links">
+            <button type="button" style="text-align:left;" data-open-legal="privacy" data-i18n="doc_privacy">Политика обработки персональных данных</button>
+            <button type="button" style="text-align:left;" data-open-legal="consent" data-i18n="doc_consent">Согласие на обработку персональных данных</button>
+            <button type="button" style="text-align:left;" data-open-legal="cookies" data-i18n="doc_cookies">Файлы cookie</button>
+            <button type="button" style="text-align:left;" data-open-legal="terms" data-i18n="doc_terms">Условия работы</button>
+            <button type="button" style="text-align:left;" data-open-legal="provider" data-i18n="doc_provider">Сведения об исполнителе</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2026 kinet studio. <span data-i18n="footer_rights">Все права защищены.</span></div>
+    </div>
+  </footer>
+
+  <!-- Floating Quick-Contact Action Button -->
+  <div class="fab-wrap" id="fab-wrap">
+    <div class="fab-menu" role="menu">
+      <a href="#contact" class="fab-item" data-fab-close><span>Telegram</span><span>↗</span></a>
+      <a href="#contact" class="fab-item" data-fab-close><span>MAX</span><span>↗</span></a>
+      <a href="#contact" class="fab-item" data-fab-close><span data-i18n="fab_brief">Заполнить бриф</span><span>↓</span></a>
+      <button type="button" class="fab-item" data-open-modal="calc-modal" data-fab-close><span data-i18n="fab_calc">Калькулятор</span><span>⌘</span></button>
+    </div>
+    <button type="button" id="fab-btn" class="fab-btn" aria-label="Quick contact menu" aria-expanded="false">
+      <svg width="28" height="22" viewBox="0 0 64 40" fill="none">
+        <text x="6" y="31" fill="#ffffff" font-family="Unbounded, sans-serif" font-size="28" font-weight="800">k</text>
+        <g transform="translate(58, 0) scale(-1, 1)">
+          <text x="2" y="31" fill="#ffffff" font-family="Unbounded, sans-serif" font-size="28" font-weight="800">N</text>
+        </g>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Cookie Consent Banner -->
+  <div class="cookie-banner hidden" id="cookie-banner" role="dialog" aria-label="Cookie consent">
+    <span data-i18n="cookie_text">Используем cookie для сохранения языка и работы интерфейса.</span>
+    <div class="cookie-actions">
+      <button type="button" class="inline-link" data-open-legal="cookies" data-i18n="cookie_more">Подробнее</button>
+      <button type="button" id="cookie-accept" class="btn btn-primary" style="padding:8px 14px;min-height:34px;font-size:12px;" data-i18n="cookie_accept">Принять</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal: Нейроцех Mini App Simulator -->
+  <div class="modal-backdrop" id="neuro-modal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="neuro-modal-title">
+      <div class="modal-header">
+        <h3 class="modal-title" id="neuro-modal-title">Нейроцех — Mini App</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <div class="phone-progress-row" style="font-size:12.5px;margin-bottom:6px;">
+        <span data-i18n="p1_mock_sub">Моя подписка</span>
+        <strong id="neuro-modal-pct">22%</strong>
+      </div>
+      <div class="phone-progress-track" style="height:8px;margin-bottom:18px;">
+        <div class="phone-progress-fill" id="neuro-modal-bar"></div>
+      </div>
+      <div id="neuro-lessons"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Burger House Interactive Menu -->
+  <div class="modal-backdrop" id="burger-modal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="burger-modal-title">
+      <div class="modal-header">
+        <h3 class="modal-title" id="burger-modal-title">Burger House — Меню</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <div id="burger-items"></div>
+      <div class="calc-result" style="margin-top:16px;">
+        <div style="font-size:12px;color:var(--text-muted);" data-i18n="cart_total">Итого в корзине</div>
+        <div class="calc-price" id="burger-total">0 ₽</div>
+        <button type="button" id="burger-checkout-btn" class="btn btn-primary btn-block" data-i18n="cart_order">Оформить демо-заказ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Concept Preview -->
+  <div class="modal-backdrop" id="concept-modal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 class="modal-title" id="concept-modal-title">Concept</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <div id="concept-modal-body" style="display:grid;gap:12px;font-size:14px;color:var(--text-muted);"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Cost Estimator Calculator -->
+  <div class="modal-backdrop" id="calc-modal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="calc-modal-title">
+      <div class="modal-header">
+        <h3 class="modal-title" id="calc-modal-title" data-i18n="calc_title">Калькулятор стоимости</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="calc-type" data-i18n="project_type">Тип проекта</label>
+          <select class="field-select" id="calc-type">
+            <option value="20000" data-days="5" data-service="Лендинг">Лендинг</option>
+            <option value="55000" data-days="12" data-service="Сайты и магазины">Сайты и магазины</option>
+            <option value="24000" data-days="7" data-service="Боты MAX/Telegram">Боты MAX/Telegram</option>
+            <option value="49000" data-days="14" data-service="Mini Apps MAX/Telegram">Mini Apps MAX/Telegram</option>
+            <option value="95000" data-days="20" data-service="Индивидуальная разработка">Индивидуальная разработка</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="calc-design" data-i18n="calc_design">Сложность дизайна</label>
+          <select class="field-select" id="calc-design">
+            <option value="1" data-i18n="design_std">Стандарт (чистый UI)</option>
+            <option value="1.35" data-i18n="design_prem">Премиум (уникальный арт)</option>
+            <option value="1.6" data-i18n="design_anim">С анимациями и интерактивом</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="calc-screens"><span data-i18n="calc_screens">Количество экранов / разделов</span>: <strong id="calc-screens-val">5</strong></label>
+          <input type="range" id="calc-screens" min="1" max="15" value="5" style="accent-color:#e11d48;width:100%;" />
+        </div>
+
+        <div class="field-group">
+          <div class="field-label" data-i18n="calc_integrations">Интеграции</div>
+          <div class="check-chips" id="calc-integrations">
+            <button type="button" class="check-chip" data-add="8000" data-label="CRM">CRM</button>
+            <button type="button" class="check-chip" data-add="12000" data-label="Онлайн-оплата" data-i18n="int_pay">Онлайн-оплата</button>
+            <button type="button" class="check-chip" data-add="10000" data-label="Telegram-бот">Telegram-бот</button>
+            <button type="button" class="check-chip" data-add="15000" data-label="Админ-панель" data-i18n="int_admin">Админ-панель</button>
+            <button type="button" class="check-chip" data-add="7000" data-label="Мультиязычность" data-i18n="int_lang">Мультиязычность</button>
+            <button type="button" class="check-chip" data-add="9000" data-label="Анти-спам и прокси бэкенд" data-i18n="int_sec">Анти-спам и прокси</button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="calc-urgent" />
+          <span data-i18n="calc_urgent">Срочный запуск (+25% к стоимости)</span>
+        </label>
+      </div>
+
+      <div class="calc-result">
+        <div class="calc-price" id="calc-output-price">0 – 0 ₽</div>
+        <div class="calc-days" id="calc-output-days">5–8 раб. дней</div>
+        <button type="button" id="calc-apply-btn" class="btn btn-primary btn-block" data-i18n="calc_apply">Перенести расчёт в заявку</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Legal Documents -->
+  <div class="modal-backdrop" id="legal-modal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 class="modal-title" id="legal-modal-title">Документ</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+      </div>
+      <div id="legal-modal-body" style="font-size:14px;color:var(--text-muted);display:grid;gap:12px;"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ================= I18N DICTIONARY ================= */
+      const i18n = {
+        ru: {
+          menu: 'Меню', close: 'Закрыть',
+          nav_portfolio: 'Портфолио', nav_pricing: 'Услуги и цены', nav_process: 'Процесс', nav_about: 'О студии', nav_contact: 'Контакты',
+          hero_eyebrow: 'НЕЗАВИСИМАЯ СТУДИЯ ЦИФРОВЫХ ПРОДУКТОВ',
+          hero_title: 'создаём цифровые продукты',
+          hero_subtitle: 'Разрабатываем сайты, мини-приложения и ботов для Telegram. Ведём проект от идеи и дизайна до запуска.',
+          cta_discuss: 'Обсудить проект', cta_work: 'Наши работы',
+          anim_on: 'Включить анимации', anim_off: 'Выключить анимации',
+          portfolio_title: 'Наши работы',
+          p1_title: 'Нейроцех', p1_desc: 'Обучение, материалы и подписка в Telegram', p1_btn: 'Открыть Mini App',
+          p1_mock_title: 'Идеи обретают форму', p1_mock_btn: 'Открыть материалы', p1_mock_sub: 'Моя подписка',
+          p2_desc: 'Цифровое меню, корзина и управление заказами', p2_btn: 'Открыть кейс',
+          p2_mock_title: 'Бургеры и закуски', p2_mock_btn: 'Смотреть меню',
+          p2_nav_home: 'Главная', p2_nav_menu: 'Меню', p2_nav_cart: 'Корзина',
+          more_projects_title: 'Больше проектов', more_projects_sub: 'Интерактивные концепты',
+          c1_desc: 'Дашборд продуктовых метрик с когортным анализом, ролями доступа и автоотчётами в Telegram.',
+          c2_desc: 'Каталог одежды с фильтрами размеров, корзиной и быстрой оплатой внутри Telegram.',
+          view_concept: 'Смотреть разбор',
+          pricing_eyebrow: 'СТОИМОСТЬ', pricing_title: 'Прайс', pricing_sub: 'Выберите услугу и пакет, чтобы увидеть предварительную стоимость.',
+          project_type: 'Тип проекта', scope_btn: 'Состав и ограничения',
+          calc_open_btn: 'Рассчитать стоимость',
+          addons_title: 'Дополнительные услуги', addons_sub: 'Домен, сервер, лицензии и сторонние сервисы оплачиваются отдельно',
+          addon_1: 'Копирайтинг и структура смыслов', addon_2: 'Базовая SEO-оптимизация и мета-теги', addon_3: 'Логотип и мини-айдентика', addon_4: 'Подключение аналитики и целей',
+          terms_title: 'Условия работы',
+          term_1: 'Оплата делится на этапы: 50% предоплата / 50% перед релизом (либо по согласованным спринтам).',
+          term_2: 'После сдачи передаём исходный код, репозиторий и все согласованные доступы.',
+          term_3: '30 дней бесплатной технической поддержки и исправления возможных багов после запуска.',
+          term_4: 'Домен, хостинг и платные API оформляются напрямую на вас для полной свободы владения.',
+          process_eyebrow: 'ПРОЦЕСС', process_title: 'От идеи до запуска',
+          about_eyebrow: 'О СТУДИИ', about_title: 'Два взгляда. Одна философия',
+          about_intro: 'kinet — независимая цифровая студия, где сильная инженерия встречается с ясным дизайном. Мы одинаково внимательно делаем и компактную визитку, и сложный цифровой продукт под ключ.',
+          about_sign_title: 'Больше, чем две буквы.',
+          about_sign_desc: 'В основе знака kinet — две встречные формы «kᴎ». Одна олицетворяет замысел и направление, другая — воплощение в чистом рабочем коде.',
+          about_name_title: 'Имя со смыслом.', about_name_sub: 'Читается «кинет» — пространство, в котором идеи получают движение и становятся реальным продуктом.',
+          about_kin: 'Движение и острота мышления. Желание понять задачу глубже и выйти за рамки шаблонов.',
+          about_et: 'Возможность действовать и создавать. Превращаем идею в живой работающий продукт.',
+          approach_eyebrow: 'НАШ ПОДХОД', approach_title: 'У каждой детали есть задача.',
+          ap1_t: 'Сначала — смысл', ap1_d: 'Начинаем с вопроса: какую задачу должен решить продукт и как пользователю быстрее получить результат.',
+          ap2_t: 'Затем — форма', ap2_d: 'Типографика, цвет, отступы и анимации помогают сделать сложное понятным и выражают характер бренда.',
+          ap3_t: 'В итоге — результат', ap3_d: 'Удобный, быстрый и защищённый продукт, который готов к трафику, продажам и дальнейшему росту.',
+          beliefs_title: 'То, во что мы верим', guarantees_title: 'Наши гарантии',
+          g1_t: 'Выгодная цена', g1_d: 'Адекватно оцениваем рынок и заранее согласуем бюджет без скрытых наценок.',
+          g2_t: 'Прозрачная стоимость', g2_d: 'Фиксируем объём, функциональность и итоговую смету до старта разработки.',
+          g3_t: 'Согласованные сроки', g3_d: 'Держим в курсе на каждом этапе и предупреждаем о любых рисках заранее.',
+          motto_title: 'Задумано — работает', motto_desc: 'Между идеей и работающим продуктом стоит понятный процесс: исследование, дизайн, разработка, проверка и запуск.',
+          contact_cta_title: 'Всё начинается с идеи', contact_cta_sub: 'Расскажите нам о своей. Давайте сделаем её реальностью.',
+          form_heading: 'Заявка на проект', label_name: 'Имя', label_method: 'Предпочтительный способ связи',
+          method_email: 'Электронная почта', method_phone: 'Телефон', label_email: 'Электронная почта',
+          label_service: 'Услуга', label_comment: 'Комментарий к проекту (необязательно)',
+          consent_text: 'Даю согласие на обработку персональных данных.', privacy_link: 'Политика конфиденциальности',
+          submit_btn: 'Отправить заявку',
+          form_security_note: 'Для боевой отправки в Telegram/почту форма готова к подключению через серверный прокси-обработчик (API-ключи хранятся только на сервере).',
+          confirm_title: 'Заявка принята!', confirm_sub: 'Мы сохранили ваш бриф локально в демо-режиме. В боевой версии данные уходят через защищённый серверный шлюз.',
+          confirm_again: 'Отправить ещё одну заявку',
+          footer_contacts: 'Контакты', footer_nav: 'Навигация', footer_sites: 'Разработка сайтов', footer_docs: 'Документы',
+          doc_privacy: 'Политика обработки персональных данных', doc_consent: 'Согласие на обработку персональных данных',
+          doc_cookies: 'Файлы cookie', doc_terms: 'Условия работы', doc_provider: 'Сведения об исполнителе',
+          footer_rights: 'Все права защищены.', fab_brief: 'Заполнить бриф', fab_calc: 'Калькулятор',
+          cookie_text: 'Используем cookie для сохранения языка и работы интерфейса.', cookie_more: 'Подробнее', cookie_accept: 'Принять',
+          cart_total: 'Итого в корзине', cart_order: 'Оформить демо-заказ',
+          calc_title: 'Калькулятор стоимости', calc_design: 'Сложность дизайна',
+          design_std: 'Стандарт (чистый UI)', design_prem: 'Премиум (уникальный арт)', design_anim: 'С анимациями и интерактивом',
+          calc_screens: 'Количество экранов / разделов', calc_integrations: 'Интеграции',
+          int_pay: 'Онлайн-оплата', int_admin: 'Админ-панель', int_lang: 'Мультиязычность', int_sec: 'Анти-спам и прокси',
+          calc_urgent: 'Срочный запуск (+25% к стоимости)', calc_apply: 'Перенести расчёт в заявку',
+          need_help: 'Нужна помощь с выбором'
+        },
+        en: {
+          menu: 'Menu', close: 'Close',
+          nav_portfolio: 'Portfolio', nav_pricing: 'Services & Pricing', nav_process: 'Process', nav_about: 'About', nav_contact: 'Contacts',
+          hero_eyebrow: 'INDEPENDENT DIGITAL PRODUCT STUDIO',
+          hero_title: 'we build digital products',
+          hero_subtitle: 'We craft websites, Telegram Mini Apps and bots. Leading projects from idea and design to launch.',
+          cta_discuss: 'Discuss a project', cta_work: 'Our work',
+          anim_on: 'Enable animations', anim_off: 'Disable animations',
+          portfolio_title: 'Our work',
+          p1_title: 'Neuroceh', p1_desc: 'Education, materials and subscription inside Telegram', p1_btn: 'Open Mini App',
+          p1_mock_title: 'Ideas take shape', p1_mock_btn: 'Open materials', p1_mock_sub: 'My subscription',
+          p2_desc: 'Digital menu, cart and order management', p2_btn: 'Open case',
+          p2_mock_title: 'Burgers & snacks', p2_mock_btn: 'View menu',
+          p2_nav_home: 'Home', p2_nav_menu: 'Menu', p2_nav_cart: 'Cart',
+          more_projects_title: 'More projects', more_projects_sub: 'Interactive concepts',
+          c1_desc: 'Product metrics dashboard with cohort analytics, access roles and automated Telegram reports.',
+          c2_desc: 'Apparel catalog with size filters, shopping cart and fast checkout inside Telegram.',
+          view_concept: 'View breakdown',
+          pricing_eyebrow: 'PRICING', pricing_title: 'Pricing', pricing_sub: 'Pick a service and package to see an estimated budget.',
+          project_type: 'Project type', scope_btn: 'Scope & limits',
+          calc_open_btn: 'Estimate cost',
+          addons_title: 'Additional services', addons_sub: 'Domain, server, licenses and third-party services are billed separately',
+          addon_1: 'Copywriting & messaging structure', addon_2: 'Basic SEO setup & meta tags', addon_3: 'Logo & mini brand identity', addon_4: 'Analytics & goal tracking setup',
+          terms_title: 'Working terms',
+          term_1: 'Payments split into milestones: 50% upfront / 50% before release (or agreed sprints).',
+          term_2: 'Full source code, repository and agreed credentials handed over upon delivery.',
+          term_3: '30 days of free technical support and bug fixes after launch.',
+          term_4: 'Domain, hosting and paid APIs are registered directly to your account.',
+          process_eyebrow: 'PROCESS', process_title: 'From idea to launch',
+          about_eyebrow: 'ABOUT', about_title: 'Two views. One philosophy',
+          about_intro: 'kinet is an independent digital studio where clean engineering meets clear design. We care equally about a compact landing page and a complex turnkey product.',
+          about_sign_title: 'More than two letters.',
+          about_sign_desc: 'Our mark "kᴎ" unites two opposing forms: one stands for vision and direction, the other for execution in clean production code.',
+          about_name_title: 'A name with meaning.', about_name_sub: 'Pronounced "kinet" — a space where ideas gain momentum and turn into real products.',
+          about_kin: 'Motion and sharp thinking. Curiosity to look deeper and go beyond templates.',
+          about_et: 'Ability to act and build. Turning concepts into living software.',
+          approach_eyebrow: 'OUR APPROACH', approach_title: 'Every detail has a purpose.',
+          ap1_t: 'Meaning first', ap1_d: 'We start with the goal: what problem the product solves and how users reach value faster.',
+          ap2_t: 'Then form', ap2_d: 'Typography, color, spacing and motion clarify complexity and express brand character.',
+          ap3_t: 'Result in the end', ap3_d: 'A fast, usable, secure product ready for traffic, sales and future growth.',
+          beliefs_title: 'What we believe in', guarantees_title: 'Our guarantees',
+          g1_t: 'Fair pricing', g1_d: 'We benchmark the market and agree on a clear budget with zero hidden fees.',
+          g2_t: 'Transparent scope', g2_d: 'Deliverables, features and final estimate are locked before development begins.',
+          g3_t: 'Agreed deadlines', g3_d: 'Regular updates at every stage with early heads-up on any risks.',
+          motto_title: 'Conceived — works', motto_desc: 'Between an idea and a launched product lies a clear path: research, design, build, QA and release.',
+          contact_cta_title: 'It all starts with an idea', contact_cta_sub: 'Tell us about yours. Let us make it real.',
+          form_heading: 'Project brief', label_name: 'Name', label_method: 'Preferred contact method',
+          method_email: 'Email', method_phone: 'Phone', label_email: 'Email address',
+          label_service: 'Service', label_comment: 'Project notes (optional)',
+          consent_text: 'I agree to the processing of personal data.', privacy_link: 'Privacy Policy',
+          submit_btn: 'Send brief',
+          form_security_note: 'For production Telegram/email delivery, connect a server-side proxy handler (API keys stay server-side only).',
+          confirm_title: 'Brief received!', confirm_sub: 'Your brief was saved locally in demo mode. In production it routes through a secure server gateway.',
+          confirm_again: 'Submit another brief',
+          footer_contacts: 'Contacts', footer_nav: 'Navigation', footer_sites: 'Web development', footer_docs: 'Legal',
+          doc_privacy: 'Privacy Policy', doc_consent: 'Personal Data Consent',
+          doc_cookies: 'Cookie Policy', doc_terms: 'Terms of Service', doc_provider: 'Provider Details',
+          footer_rights: 'All rights reserved.', fab_brief: 'Fill brief', fab_calc: 'Estimator',
+          cookie_text: 'We use cookies to save your language preference and interface state.', cookie_more: 'Learn more', cookie_accept: 'Accept',
+          cart_total: 'Cart total', cart_order: 'Place demo order',
+          calc_title: 'Cost Estimator', calc_design: 'Design complexity',
+          design_std: 'Standard (clean UI)', design_prem: 'Premium (custom art)', design_anim: 'Animated & interactive',
+          calc_screens: 'Number of screens / sections', calc_integrations: 'Integrations',
+          int_pay: 'Online payments', int_admin: 'Admin panel', int_lang: 'Multi-language', int_sec: 'Anti-spam & proxy',
+          calc_urgent: 'Urgent launch (+25%)', calc_apply: 'Apply estimate to brief',
+          need_help: 'Need help choosing'
+        }
+      };
+
+      /* ================= DATA ================= */
+      const pricingData = [
+        {
+          id: 'landing',
+          label: { ru: 'Лендинг', en: 'Landing page' },
+          packages: [
+            { name: 'Micro', price: '9 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '3–5 раб. дней • Цена за указанный объём', en: '3–5 business days • Fixed scope' }, desc: { ru: 'Компактный сайт', en: 'Compact site' }, scope: { ru: ['До 4 смысловых экранов', 'Адаптивная вёрстка', 'Форма заявки с защитой от спама', 'Не входит: сложные интеграции и CRM'], en: ['Up to 4 sections', 'Responsive layout', 'Protected lead form', 'Excludes: complex CRM integrations'] } },
+            { name: 'Start', price: '19 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '5–7 раб. дней • Цена за указанный объём', en: '5–7 business days • Fixed scope' }, desc: { ru: 'Одностраничный сайт', en: 'Single-page site' }, scope: { ru: ['До 7 экранов с уникальной сеткой', 'Интерактивные модалки и аккордеоны', 'Базовое SEO и аналитика', 'Не входит: бэкенд-кабинет'], en: ['Up to 7 custom sections', 'Interactive modals & accordions', 'Basic SEO & analytics', 'Excludes: backend dashboard'] } },
+            { name: 'Business', price: '29 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '7–12 раб. дней • Цена за указанный объём', en: '7–12 business days • Fixed scope' }, desc: { ru: 'Расширенный сайт', en: 'Extended landing' }, scope: { ru: ['До 10 экранов + калькулятор', 'Микро-анимации и тёмная/светлая тема', 'Интеграция уведомлений (прокси)', '1 круг правок включён'], en: ['Up to 10 sections + estimator', 'Micro-animations & theme polish', 'Lead notifications (proxy-ready)', '1 revision round included'] } },
+            { name: 'Signature', price: '49 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '10–20 раб. дней • Цена за указанный объём', en: '10–20 business days • Fixed scope' }, desc: { ru: 'Имиджевый сайт', en: 'Signature site' }, scope: { ru: ['Индивидуальная арт-дирекция и SVG-графика', 'Полная мультиязычность RU/EN', 'Интерактивные демо-кейсы', 'Приоритетная поддержка 30 дней'], en: ['Custom art direction & SVG art', 'Full RU/EN localization', 'Interactive showcase demos', '30-day priority support'] } }
+          ]
+        },
+        {
+          id: 'sites',
+          label: { ru: 'Сайты и магазины', en: 'Websites & stores' },
+          packages: [
+            { name: 'Promo', price: '39 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '7–10 раб. дней', en: '7–10 business days' }, desc: { ru: 'Многостраничный промо-сайт', en: 'Multi-page promo site' }, scope: { ru: ['До 5 страниц', 'Удобная навигация и адаптив', 'Подготовка к SEO'], en: ['Up to 5 pages', 'Clean navigation & responsive UI', 'SEO-ready structure'] } },
+            { name: 'Corporate', price: '69 000 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '12–18 раб. дней', en: '12–18 business days' }, desc: { ru: 'Корпоративный сайт', en: 'Corporate website' }, scope: { ru: ['Каталог услуг и кейсов', 'Фильтры, формы, документы', 'Интеграция с CRM'], en: ['Services & case catalog', 'Filters, forms, legal docs', 'CRM integration'] } },
+            { name: 'E-Commerce', price: '95 000 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '16–25 раб. дней', en: '16–25 business days' }, desc: { ru: 'Интернет-магазин', en: 'Online store' }, scope: { ru: ['Каталог, корзина, промокоды', 'Подключение онлайн-оплаты', 'Уведомления о заказах'], en: ['Catalog, cart, promo codes', 'Online payment checkout', 'Order notifications'] } },
+            { name: 'Turnkey', price: '145 000 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '25–35 раб. дней', en: '25–35 business days' }, desc: { ru: 'Платформа под ключ', en: 'Turnkey platform' }, scope: { ru: ['Уникальный дизайн и архитектура', 'Личный кабинет и админка', 'Тестирование и запуск под ключ'], en: ['Custom design & architecture', 'User dashboard & admin panel', 'QA & full launch'] } }
+          ]
+        },
+        {
+          id: 'bots',
+          label: { ru: 'Боты MAX/Telegram', en: 'MAX/Telegram bots' },
+          packages: [
+            { name: 'Card', price: '12 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '3–5 раб. дней', en: '3–5 business days' }, desc: { ru: 'Визитка', en: 'Business card bot' }, scope: { ru: ['Меню, FAQ, приём заявок', 'Пересылка менеджеру', 'Размещение на сервере'], en: ['Menu, FAQ, lead capture', 'Manager forwarding', 'Server deployment'] } },
+            { name: 'Booking CRM', price: '24 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '5–9 раб. дней', en: '5–9 business days' }, desc: { ru: 'Запись и CRM', en: 'Booking & CRM' }, scope: { ru: ['Выбор услуги и времени', 'Напоминания клиентам', 'Синхронизация с таблицей/CRM'], en: ['Service & slot picker', 'Automated reminders', 'CRM/Sheets sync'] } },
+            { name: 'Bot Shop', price: '39 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '8–14 раб. дней', en: '8–14 business days' }, desc: { ru: 'Магазин в боте', en: 'In-bot store' }, scope: { ru: ['Карточки товаров и корзина', 'Оплата и статусы заказа', 'Рассылки по базе'], en: ['Product cards & cart', 'Payments & order status', 'Broadcasts'] } },
+            { name: 'AI Assistant', price: '59 000 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '10–18 раб. дней', en: '10–18 business days' }, desc: { ru: 'ИИ-ассистент', en: 'AI assistant' }, scope: { ru: ['Интеграция с LLM через ваш сервер', 'База знаний (RAG)', 'Контроль лимитов и логов'], en: ['Server-side LLM integration', 'Knowledge base (RAG)', 'Rate limits & logging'] } }
+          ]
+        },
+        {
+          id: 'miniapps',
+          label: { ru: 'Mini Apps MAX/Telegram', en: 'Mini Apps MAX/Telegram' },
+          packages: [
+            { name: 'Catalog', price: '29 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '6–10 раб. дней', en: '6–10 business days' }, desc: { ru: 'Каталог', en: 'Catalog app' }, scope: { ru: ['Нативный UI внутри Telegram', 'Поиск и фильтры', 'Корзина и заказ'], en: ['Native Telegram UI', 'Search & filters', 'Cart & checkout'] } },
+            { name: 'Edu Sub', price: '49 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '10–15 раб. дней', en: '10–15 business days' }, desc: { ru: 'Обучение и подписка', en: 'LMS & subscriptions' }, scope: { ru: ['Уроки и трекер прогресса', 'Доступ по подписке', 'Поддержка тёмной темы'], en: ['Lessons & progress tracker', 'Subscription gating', 'Dark theme ready'] } },
+            { name: 'Cabinet', price: '79 000 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '14–21 раб. дней', en: '14–21 business days' }, desc: { ru: 'Личный кабинет', en: 'Client portal' }, scope: { ru: ['Профиль, баланс, история', 'Уведомления в бота', 'Защищённая авторизация'], en: ['Profile, balance, history', 'Bot notifications', 'Verified initData auth'] } },
+            { name: 'Ecosystem', price: '125 000 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '20–30 раб. дней', en: '20–30 business days' }, desc: { ru: 'Экосистема', en: 'Full ecosystem' }, scope: { ru: ['Mini App + бот + админка', 'Платёжный шлюз и аналитика', 'Документация и передача'], en: ['Mini App + bot + admin', 'Payments & analytics', 'Docs & handover'] } }
+          ]
+        },
+        {
+          id: 'support',
+          label: { ru: 'Поддержка продуктов', en: 'Product support' },
+          packages: [
+            { name: 'Base', price: '9 900 ₽', unit: { ru: '/ мес', en: '/ mo' }, days: { ru: 'Реакция до 24 часов', en: '24h response SLA' }, desc: { ru: 'Базовая', en: 'Basic care' }, scope: { ru: ['Мониторинг доступности', 'До 3 часов правок в месяц', 'Обновления безопасности'], en: ['Uptime monitoring', 'Up to 3 hours/mo edits', 'Security updates'] } },
+            { name: 'Standard', price: '24 900 ₽', unit: { ru: '/ мес', en: '/ mo' }, days: { ru: 'Реакция до 8 часов', en: '8h response SLA' }, desc: { ru: 'Стандарт', en: 'Standard care' }, scope: { ru: ['До 10 часов разработки', 'Новые секции и акции', 'Резервное копирование'], en: ['Up to 10 dev hours', 'New sections & promos', 'Automated backups'] } },
+            { name: 'Priority', price: '49 900 ₽', unit: { ru: '/ мес', en: '/ mo' }, days: { ru: 'Реакция до 2 часов', en: '2h response SLA' }, desc: { ru: 'Приоритет', en: 'Priority SLA' }, scope: { ru: ['До 22 часов в месяц', 'Оптимизация скорости и конверсии', 'Еженедельные отчёты'], en: ['Up to 22 dev hours', 'Speed & CRO tuning', 'Weekly reports'] } },
+            { name: 'Dedicated', price: '89 000 ₽', unit: { ru: '/ мес', en: '/ mo' }, days: { ru: 'Постоянно на связи', en: 'Dedicated slack/TG' }, desc: { ru: 'Выделенная команда', en: 'Dedicated team' }, scope: { ru: ['Дизайнер + разработчик', 'Развитие продукта по спринтам', 'Контроль качества релизов'], en: ['Designer + developer', 'Sprint roadmap delivery', 'Release QA'] } }
+          ]
+        },
+        {
+          id: 'custom',
+          label: { ru: 'Индивидуальная разработка', en: 'Custom development' },
+          packages: [
+            { name: 'Discovery', price: '19 900 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '4–6 раб. дней', en: '4–6 business days' }, desc: { ru: 'Discovery-спринт', en: 'Discovery sprint' }, scope: { ru: ['ТЗ и пользовательские сценарии', 'Интерактивный прототип', 'Точная смета и план'], en: ['Spec & user flows', 'Interactive prototype', 'Accurate estimate & plan'] } },
+            { name: 'MVP', price: '95 000 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '15–25 раб. дней', en: '15–25 business days' }, desc: { ru: 'MVP-продукт', en: 'MVP product' }, scope: { ru: ['Ключевой функционал для теста гипотез', 'Чистая архитектура', 'Готовность к первым клиентам'], en: ['Core feature set to validate', 'Clean architecture', 'Ready for early adopters'] } },
+            { name: 'Spec Build', price: '145 000 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: '25–40 раб. дней', en: '25–40 business days' }, desc: { ru: 'Под ключ по ТЗ', en: 'Turnkey by spec' }, scope: { ru: ['Полный цикл по вашему ТЗ', 'Интеграции и безопасность', 'Гарантия 30 дней'], en: ['Full cycle to your spec', 'Integrations & security', '30-day warranty'] } },
+            { name: 'Enterprise', price: 'от 240 000 ₽', unit: { ru: '/ проект', en: '/ project' }, days: { ru: 'Поэтапный план', en: 'Staged roadmap' }, desc: { ru: 'Enterprise', en: 'Enterprise' }, scope: { ru: ['Высоконагруженные системы', 'Роли, аудит, CI/CD', 'Долгосрочное сопровождение'], en: ['High-load systems', 'RBAC, audit, CI/CD', 'Long-term partnership'] } }
+          ]
+        }
+      ];
+
+      const processSteps = [
+        { num: '01', ru: ['Обсуждение задачи', 'Определяем цель, аудиторию и ограничения. Договариваемся, по каким критериям оценим результат.'], en: ['Discovery', 'We align on goals, audience, constraints and measurable success criteria.'] },
+        { num: '02', ru: ['Проектирование', 'Продумываем структуру и проверяем ключевые сценарии на прототипе.'], en: ['Architecture', 'We map out information architecture and validate key flows on a prototype.'] },
+        { num: '03', ru: ['Дизайн', 'Создаём визуальную систему, адаптивные макеты для смартфонов и десктопов, продумываем микро-анимации.'], en: ['Design', 'We build a visual system, responsive mobile/desktop layouts and crisp micro-interactions.'] },
+        { num: '04', ru: ['Разработка', 'Верстаем чистый производительный код, подключаем формы, интеграции, аналитику и базовую защиту.'], en: ['Development', 'We write clean performant code with forms, integrations, analytics and security hardening.'] },
+        { num: '05', ru: ['Тестирование', 'Проверяем скорость загрузки, кроссбраузерность, сценарии оплаты, валидацию и безопасность.'], en: ['QA & Testing', 'We verify load speed, cross-browser rendering, checkout flows, validation and security.'] },
+        { num: '06', ru: ['Запуск', 'Публикуем проект на вашем домене, настраиваем SSL, передаём исходный код и проводим инструктаж.'], en: ['Launch', 'We deploy to your domain, enable SSL, hand over source code and run a walkthrough.'] }
+      ];
+
+      const beliefs = [
+        { num: '01', ru: ['Смысл прежде формы', 'Красота имеет ценность, когда помогает пользователю быстрее достичь цели.'], en: ['Meaning before form', 'Beauty matters when it helps users reach their goal faster.'] },
+        { num: '02', ru: ['Доступность технологий', 'Делаем качественную цифровую разработку понятной и прозрачной для бизнеса любого масштаба.'], en: ['Accessible technology', 'Quality engineering made clear and approachable for businesses of any size.'] },
+        { num: '03', ru: ['Честный диалог', 'Прямо говорим о сроках, бюджете и технических компромиссах.'], en: ['Honest dialogue', 'We communicate openly about timelines, budgets and trade-offs.'] },
+        { num: '04', ru: ['Чистота и безопасность кода', 'Соблюдаем практики защиты от XSS/инъекций, не храним ключи на фронтенде.'], en: ['Clean & secure code', 'XSS-safe DOM rendering and zero hardcoded secrets on the frontend.'] },
+        { num: '05', ru: ['Свобода владения', 'Передаём исходный код, доступы и права в согласованном объёме.'], en: ['Freedom of ownership', 'Full handover of source code, credentials and agreed rights.'] },
+        { num: '06', ru: ['Постоянное развитие', 'Изучаем новые инструменты, чтобы проекты оставались быстрыми и актуальными.'], en: ['Continuous growth', 'We adopt modern practices so your product stays fast and relevant.'] }
+      ];
+
+      const legalDocs = {
+        privacy: {
+          title: { ru: 'Политика обработки персональных данных', en: 'Privacy Policy' },
+          body: {
+            ru: [
+              'Настоящая политика описывает порядок обработки данных, которые пользователь добровольно указывает в форме заявки на сайте kinet.',
+              'Мы используем указанное имя, контакт и комментарий исключительно для обратной связи по проекту и расчёта стоимости.',
+              'Данные не передаются третьим лицам для рассылок. В демонстрационной версии сайта заявка сохраняется локально в браузере (localStorage).',
+              'Для запроса на удаление данных напишите на hello@kinet.studio.'
+            ],
+            en: [
+              'This policy explains how kinet processes contact details voluntarily submitted via the brief form.',
+              'Name, contact info and notes are used solely to reply to your project inquiry and provide an estimate.',
+              'We never sell or share your data with third parties for marketing. In this demo build, submissions are stored locally in your browser.',
+              'To request data deletion, contact hello@kinet.studio.'
+            ]
+          }
+        },
+        consent: {
+          title: { ru: 'Согласие на обработку персональных данных', en: 'Personal Data Consent' },
+          body: {
+            ru: [
+              'Отправляя форму на сайте, пользователь подтверждает своё согласие на обработку указанных контактных данных для подготовки коммерческого предложения.',
+              'Согласие действует до момента его отзыва пользователем.'
+            ],
+            en: [
+              'By submitting the brief form, you consent to the processing of your contact details to prepare a project proposal.',
+              'This consent remains valid until withdrawn by you.'
+            ]
+          }
+        },
+        cookies: {
+          title: { ru: 'Файлы cookie', en: 'Cookie Policy' },
+          body: {
+            ru: [
+              'Сайт использует только необходимые технические данные браузера (localStorage) для сохранения выбранного языка (RU/EN), статуса согласия с уведомлением и локальных демо-заявок.',
+              'Рекламные сторонние трекеры по умолчанию отключены.'
+            ],
+            en: [
+              'This site only uses essential browser storage to remember your language (RU/EN), cookie banner dismissal and local demo briefs.',
+              'Third-party advertising trackers are disabled by default.'
+            ]
+          }
+        },
+        terms: {
+          title: { ru: 'Условия работы', en: 'Terms of Service' },
+          body: {
+            ru: [
+              'Все цены на сайте носят ознакомительный характер. Финальная стоимость и сроки фиксируются после согласования технического задания.',
+              'Оплата разбивается на этапы (50/50 или по спринтам). После финальной оплаты клиент получает исходный код и доступы.',
+              'Гарантия на исправление багов составляет 30 календарных дней с момента запуска.'
+            ],
+            en: [
+              'Displayed prices are estimates. Final budget and timelines are locked after agreeing on the specification.',
+              'Payments are split into milestones (50/50 or sprints). Upon completion, source code and credentials are handed over.',
+              'Bug-fix warranty lasts 30 calendar days from launch.'
+            ]
+          }
+        },
+        provider: {
+          title: { ru: 'Сведения об исполнителе', en: 'Provider Details' },
+          body: {
+            ru: [
+              'Независимая студия цифровых продуктов kinet.',
+              'Электронная почта: hello@kinet.studio',
+              'Формат работы: удалённо, по договору и прозрачным этапам.'
+            ],
+            en: [
+              'Independent digital product studio kinet.',
+              'Email: hello@kinet.studio',
+              'Working format: remote, contract-based, milestone delivery.'
+            ]
+          }
+        }
+      };
+
+      const neuroLessons = [
+        { id: 1, title: { ru: 'Модуль 1. Архитектура промптов', en: 'Module 1. Prompt Architecture' }, done: true },
+        { id: 2, title: { ru: 'Модуль 2. Сборка Mini App', en: 'Module 2. Building Mini Apps' }, done: false },
+        { id: 3, title: { ru: 'Модуль 3. Подписки и монетизация', en: 'Module 3. Subscriptions & Revenue' }, done: false },
+        { id: 4, title: { ru: 'Модуль 4. Аналитика и рост', en: 'Module 4. Analytics & Growth' }, done: false }
+      ];
+
+      const burgerMenu = [
+        { id: 'b1', name: { ru: 'Смоук Чизбургер', en: 'Smoke Cheeseburger' }, price: 490 },
+        { id: 'b2', name: { ru: 'Трюфельный Дабл', en: 'Truffle Double' }, price: 690 },
+        { id: 'b3', name: { ru: 'Картофель Фри Криспи', en: 'Crispy Fries' }, price: 240 },
+        { id: 'b4', name: { ru: 'Комбо House', en: 'House Combo' }, price: 850 }
+      ];
+      const cart = { b1: 1 };
+
+      const concepts = {
+        pulse: {
+          title: 'Pulse Analytics — B2B SaaS',
+          ru: ['Стек: HTML/CSS, Chart engine, REST API', 'Задача: объединить когорты, MRR и churn в одном дашборде без перегруза.', 'Результат: сокращение времени подготовки недельных отчётов на 60%.'],
+          en: ['Stack: HTML/CSS, Chart engine, REST API', 'Goal: combine cohorts, MRR and churn in one focused dashboard.', 'Result: 60% faster weekly reporting for product teams.']
+        },
+        velvet: {
+          title: 'Velvet Shop — Telegram Mini App',
+          ru: ['Стек: Telegram WebApp SDK, корзина, шлюз оплаты', 'Задача: дать бренду одежды нативный магазин прямо внутри Telegram.', 'Результат: оформление заказа за 3 тапа, рост конверсии мобильного трафика.'],
+          en: ['Stack: Telegram WebApp SDK, cart, payment gateway', 'Goal: give an apparel brand a native store inside Telegram.', 'Result: 3-tap checkout and higher mobile conversion.']
+        }
+      };
+
+      /* ================= STATE ================= */
+      let lang = localStorage.getItem('kinet_lang') || 'ru';
+      let activeTabId = 'landing';
+      let lastSubmitTime = 0;
+
+      /* ================= HELPERS ================= */
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = $('#toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function formatRub(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+      }
+
+      /* ================= TRANSLATION ================= */
+      function applyLang() {
+        document.documentElement.lang = lang;
+        const dict = i18n[lang];
+        $$('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        $$('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+        const menuToggle = $('#menu-toggle');
+        menuToggle.textContent = $('#nav-drawer').classList.contains('open') ? dict.close : dict.menu;
+        const animOn = document.body.classList.contains('animations-on');
+        $('#anim-toggle-label').textContent = animOn ? dict.anim_off : dict.anim_on;
+
+        renderPricingTabs();
+        renderPackages();
+        renderProcess();
+        renderBeliefs();
+        populateServiceSelect();
+        renderNeuroLessons();
+        renderBurgerMenu();
+        updateCalc();
+        updateContactMethodField();
+      }
+
+      /* ================= RENDERERS ================= */
+      function renderPricingTabs() {
+        const wrap = $('#pricing-tabs');
+        wrap.innerHTML = '';
+        pricingData.forEach(cat => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tab-pill' + (cat.id === activeTabId ? ' active' : '');
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', String(cat.id === activeTabId));
+          btn.textContent = cat.label[lang];
+          btn.addEventListener('click', () => {
+            activeTabId = cat.id;
+            renderPricingTabs();
+            const grid = $('#packages-grid');
+            grid.style.opacity = '0';
+            setTimeout(() => {
+              renderPackages();
+              grid.style.opacity = '1';
+            }, 150);
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderPackages() {
+        const grid = $('#packages-grid');
+        grid.innerHTML = '';
+        const cat = pricingData.find(c => c.id === activeTabId) || pricingData[0];
+        cat.packages.forEach(pkg => {
+          const card = document.createElement('article');
+          card.className = 'glass-card pkg-card';
+
+          const top = document.createElement('div');
+          const name = document.createElement('h3');
+          name.className = 'pkg-name';
+          name.textContent = pkg.name;
+
+          const price = document.createElement('div');
+          price.className = 'pkg-price';
+          price.textContent = pkg.price + ' ';
+          const small = document.createElement('small');
+          small.textContent = pkg.unit[lang];
+          price.appendChild(small);
+
+          const meta = document.createElement('div');
+          meta.className = 'pkg-meta';
+          meta.textContent = pkg.days[lang];
+
+          const desc = document.createElement('div');
+          desc.className = 'pkg-desc';
+          desc.textContent = pkg.desc[lang];
+
+          top.append(name, price, meta, desc);
+
+          const actions = document.createElement('div');
+          actions.style.display = 'grid';
+          actions.style.gap = '10px';
+
+          const scopeAcc = document.createElement('div');
+          scopeAcc.className = 'accordion-item';
+
+          const scopeBtn = document.createElement('button');
+          scopeBtn.type = 'button';
+          scopeBtn.className = 'pkg-scope-btn';
+          scopeBtn.setAttribute('aria-expanded', 'false');
+          const scopeLabel = document.createElement('span');
+          scopeLabel.textContent = i18n[lang].scope_btn;
+          const chev = document.createElement('span');
+          chev.textContent = '⌄';
+          scopeBtn.append(scopeLabel, chev);
+
+          const panel = document.createElement('div');
+          panel.className = 'accordion-panel';
+          const inner = document.createElement('div');
+          inner.className = 'accordion-panel-inner';
+          const ul = document.createElement('ul');
+          ul.className = 'pkg-scope-list';
+          pkg.scope[lang].forEach(line => {
+            const li = document.createElement('li');
+            li.textContent = line;
+            ul.appendChild(li);
+          });
+          inner.appendChild(ul);
+          panel.appendChild(inner);
+          scopeAcc.append(scopeBtn, panel);
+
+          scopeBtn.addEventListener('click', () => {
+            const open = scopeAcc.classList.toggle('open');
+            scopeBtn.setAttribute('aria-expanded', String(open));
+          });
+
+          const discussBtn = document.createElement('button');
+          discussBtn.type = 'button';
+          discussBtn.className = 'btn btn-secondary btn-block';
+          discussBtn.textContent = i18n[lang].cta_discuss;
+          discussBtn.addEventListener('click', () => {
+            const serviceSelect = $('#field-service');
+            const targetVal = cat.label.ru + ' — ' + pkg.name;
+            for (const opt of serviceSelect.options) {
+              if (opt.value === targetVal) { serviceSelect.value = targetVal; break; }
+            }
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+            showToast((lang === 'ru' ? 'Выбрано: ' : 'Selected: ') + pkg.name);
+          });
+
+          actions.append(scopeAcc, discussBtn);
+          card.append(top, actions);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderProcess() {
+        const list = $('#process-list');
+        list.innerHTML = '';
+        processSteps.forEach((step, idx) => {
+          const item = document.createElement('div');
+          item.className = 'process-item accordion-item' + (idx === 0 ? ' open' : '');
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'process-trigger';
+          btn.setAttribute('aria-expanded', String(idx === 0));
+
+          const left = document.createElement('div');
+          left.className = 'process-left';
+          const num = document.createElement('span');
+          num.className = 'process-num';
+          num.textContent = step.num;
+          const title = document.createElement('span');
+          title.className = 'process-name';
+          title.textContent = step[lang][0];
+          left.append(num, title);
+
+          const sign = document.createElement('span');
+          sign.className = 'process-sign';
+          sign.textContent = idx === 0 ? '−' : '+';
+
+          btn.append(left, sign);
+
+          const panel = document.createElement('div');
+          panel.className = 'accordion-panel';
+          const inner = document.createElement('div');
+          inner.className = 'accordion-panel-inner';
+          const body = document.createElement('div');
+          body.className = 'process-body';
+          body.textContent = step[lang][1];
+          inner.appendChild(body);
+          panel.appendChild(inner);
+
+          btn.addEventListener('click', () => {
+            const isOpen = item.classList.contains('open');
+            $$('.process-item', list).forEach(el => {
+              el.classList.remove('open');
+              el.querySelector('.process-trigger').setAttribute('aria-expanded', 'false');
+              el.querySelector('.process-sign').textContent = '+';
+            });
+            if (!isOpen) {
+              item.classList.add('open');
+              btn.setAttribute('aria-expanded', 'true');
+              sign.textContent = '−';
+            }
+          });
+
+          item.append(btn, panel);
+          list.appendChild(item);
+        });
+      }
+
+      function renderBeliefs() {
+        const list = $('#beliefs-list');
+        list.innerHTML = '';
+        beliefs.forEach(b => {
+          const card = document.createElement('div');
+          card.className = 'glass-card belief-item';
+          const num = document.createElement('div');
+          num.className = 'belief-num';
+          num.textContent = b.num;
+          const wrap = document.createElement('div');
+          const h4 = document.createElement('h4');
+          h4.textContent = b[lang][0];
+          const p = document.createElement('p');
+          p.textContent = b[lang][1];
+          wrap.append(h4, p);
+          card.append(num, wrap);
+          list.appendChild(card);
+        });
+      }
+
+      function populateServiceSelect() {
+        const sel = $('#field-service');
+        const current = sel.value;
+        sel.innerHTML = '';
+        const def = document.createElement('option');
+        def.value = 'Нужна помощь с выбором';
+        def.textContent = i18n[lang].need_help;
+        sel.appendChild(def);
+        pricingData.forEach(cat => {
+          const grp = document.createElement('optgroup');
+          grp.label = cat.label[lang];
+          cat.packages.forEach(pkg => {
+            const opt = document.createElement('option');
+            opt.value = cat.label.ru + ' — ' + pkg.name;
+            opt.textContent = pkg.name + ' (' + pkg.price + ')';
+            grp.appendChild(opt);
+          });
+          sel.appendChild(grp);
+        });
+        if (current) sel.value = current;
+      }
+
+      /* ================= INTERACTIVE DEMOS ================= */
+      function renderNeuroLessons() {
+        const box = $('#neuro-lessons');
+        if (!box) return;
+        box.innerHTML = '';
+        const doneCount = neuroLessons.filter(l => l.done).length;
+        const pct = Math.max(22, Math.round((doneCount / neuroLessons.length) * 100));
+        $('#neuro-modal-pct').textContent = pct + '%';
+        $('#neuro-modal-bar').style.width = pct + '%';
+        $('#mock-progress-text').textContent = pct + '%';
+        $('#mock-progress-bar').style.width = pct + '%';
+
+        neuroLessons.forEach(lesson => {
+          const row = document.createElement('div');
+          row.className = 'demo-row';
+          const title = document.createElement('span');
+          title.style.fontSize = '13.5px';
+          title.style.fontWeight = '600';
+          title.textContent = lesson.title[lang];
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = lesson.done ? 'btn btn-primary' : 'btn btn-secondary';
+          btn.style.padding = '8px 12px';
+          btn.style.minHeight = '34px';
+          btn.style.fontSize = '12px';
+          btn.textContent = lesson.done ? (lang === 'ru' ? 'Готово' : 'Done') : (lang === 'ru' ? 'Пройти' : 'Complete');
+          btn.addEventListener('click', () => {
+            lesson.done = !lesson.done;
+            renderNeuroLessons();
+          });
+          row.append(title, btn);
+          box.appendChild(row);
+        });
+      }
+
+      function renderBurgerMenu() {
+        const box = $('#burger-items');
+        if (!box) return;
+        box.innerHTML = '';
+        let total = 0;
+        burgerMenu.forEach(item => {
+          const qty = cart[item.id] || 0;
+          total += qty * item.price;
+
+          const row = document.createElement('div');
+          row.className = 'demo-row';
+          const info = document.createElement('div');
+          const name = document.createElement('div');
+          name.style.fontWeight = '700';
+          name.style.fontSize = '14px';
+          name.textContent = item.name[lang];
+          const price = document.createElement('div');
+          price.style.fontSize = '12.5px';
+          price.style.color = 'var(--text-muted)';
+          price.textContent = formatRub(item.price);
+          info.append(name, price);
+
+          const controls = document.createElement('div');
+          controls.style.display = 'flex';
+          controls.style.alignItems = 'center';
+          controls.style.gap = '10px';
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.className = 'qty-btn';
+          minus.textContent = '−';
+          minus.addEventListener('click', () => { cart[item.id] = Math.max(0, qty - 1); renderBurgerMenu(); });
+
+          const count = document.createElement('span');
+          count.style.minWidth = '16px';
+          count.style.textAlign = 'center';
+          count.style.fontWeight = '700';
+          count.textContent = String(qty);
+
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.className = 'qty-btn';
+          plus.textContent = '+';
+          plus.addEventListener('click', () => { cart[item.id] = qty + 1; renderBurgerMenu(); });
+
+          controls.append(minus, count, plus);
+          row.append(info, controls);
+          box.appendChild(row);
+        });
+        $('#burger-total').textContent = formatRub(total);
+      }
+
+      $('#burger-checkout-btn').addEventListener('click', () => {
+        showToast(lang === 'ru' ? 'Демо-заказ сформирован!' : 'Demo order placed!');
+        closeAllModals();
+      });
+
+      /* ================= CALCULATOR ================= */
+      function updateCalc() {
+        const typeEl = $('#calc-type');
+        const base = Number(typeEl.value);
+        const baseDays = Number(typeEl.selectedOptions[0].dataset.days || 7);
+        const designMul = Number($('#calc-design').value);
+        const screens = Number($('#calc-screens').value);
+        $('#calc-screens-val').textContent = String(screens);
+
+        let addons = 0;
+        $$('#calc-integrations .check-chip.active').forEach(ch => { addons += Number(ch.dataset.add); });
+        const urgentMul = $('#calc-urgent').checked ? 1.25 : 1;
+
+        const low = Math.round(((base + screens * 2500 + addons) * designMul * urgentMul) / 100) * 100;
+        const high = Math.round((low * 1.25) / 100) * 100;
+        const dLow = Math.max(3, Math.round(baseDays + screens * 0.6));
+        const dHigh = dLow + 4;
+
+        $('#calc-output-price').textContent = formatRub(low).replace(' ₽', '') + ' – ' + formatRub(high);
+        $('#calc-output-days').textContent = dLow + '–' + dHigh + (lang === 'ru' ? ' раб. дней' : ' business days');
+      }
+
+      ['#calc-type', '#calc-design', '#calc-screens', '#calc-urgent'].forEach(sel => {
+        $(sel).addEventListener('input', updateCalc);
+        $(sel).addEventListener('change', updateCalc);
+      });
+      $$('#calc-integrations .check-chip').forEach(ch => {
+        ch.addEventListener('click', () => { ch.classList.toggle('active'); updateCalc(); });
+      });
+
+      $('#calc-apply-btn').addEventListener('click', () => {
+        const typeName = $('#calc-type').selectedOptions[0].textContent;
+        const screens = $('#calc-screens').value;
+        const priceText = $('#calc-output-price').textContent;
+        const ints = $$('#calc-integrations .check-chip.active').map(c => c.textContent).join(', ');
+        const comment = (lang === 'ru' ? 'Расчёт: ' : 'Estimate: ') + typeName + ', ' + screens + (lang === 'ru' ? ' этр., ' : ' screens, ') + priceText + (ints ? ' | ' + ints : '');
+        $('#field-comment').value = comment.slice(0, 1000);
+        $('#comment-counter').textContent = $('#field-comment').value.length + ' / 1000';
+        closeAllModals();
+        document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+        showToast(lang === 'ru' ? 'Расчёт перенесён в заявку' : 'Estimate applied to brief');
+      });
+
+      /* ================= MODALS ================= */
+      function openModal(id) {
+        const m = document.getElementById(id);
+        if (!m) return;
+        m.classList.add('open');
+        m.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+      }
+      function closeAllModals() {
+        $$('.modal-backdrop.open').forEach(m => {
+          m.classList.remove('open');
+          m.setAttribute('aria-hidden', 'true');
+        });
+        document.body.classList.remove('modal-open');
+      }
+      $$('[data-open-modal]').forEach(btn => {
+        btn.addEventListener('click', () => openModal(btn.dataset.openModal));
+      });
+      $$('[data-close-modal]').forEach(btn => btn.addEventListener('click', closeAllModals));
+      $$('.modal-backdrop').forEach(bg => {
+        bg.addEventListener('click', e => { if (e.target === bg) closeAllModals(); });
+      });
+
+      $$('[data-open-concept]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const data = concepts[btn.dataset.openConcept];
+          $('#concept-modal-title').textContent = data.title;
+          const body = $('#concept-modal-body');
+          body.innerHTML = '';
+          data[lang].forEach(line => {
+            const p = document.createElement('p');
+            p.textContent = line;
+            body.appendChild(p);
+          });
+          openModal('concept-modal');
+        });
+      });
+
+      $$('[data-open-legal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const doc = legalDocs[btn.dataset.openLegal];
+          $('#legal-modal-title').textContent = doc.title[lang];
+          const body = $('#legal-modal-body');
+          body.innerHTML = '';
+          doc.body[lang].forEach(line => {
+            const p = document.createElement('p');
+            p.textContent = line;
+            body.appendChild(p);
+          });
+          openModal('legal-modal');
+        });
+      });
+
+      /* ================= GENERIC ACCORDIONS ================= */
+      $$('.accordion-trigger').forEach(trigger => {
+        trigger.addEventListener('click', () => {
+          const item = trigger.closest('.accordion-item');
+          const open = item.classList.toggle('open');
+          trigger.setAttribute('aria-expanded', String(open));
+        });
+      });
+
+      /* ================= NAV DRAWER & FAB ================= */
+      const menuToggle = $('#menu-toggle');
+      const navDrawer = $('#nav-drawer');
+      function closeMenu() {
+        navDrawer.classList.remove('open');
+        menuToggle.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.textContent = i18n[lang].menu;
+      }
+      menuToggle.addEventListener('click', () => {
+        const open = navDrawer.classList.toggle('open');
+        menuToggle.classList.toggle('is-open', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.textContent = open ? i18n[lang].close : i18n[lang].menu;
+      });
+      $$('.nav-drawer-link').forEach(link => link.addEventListener('click', closeMenu));
+
+      const fabWrap = $('#fab-wrap');
+      const fabBtn = $('#fab-btn');
+      fabBtn.addEventListener('click', () => {
+        const open = fabWrap.classList.toggle('open');
+        fabBtn.setAttribute('aria-expanded', String(open));
+      });
+      $$('[data-fab-close]').forEach(el => el.addEventListener('click', () => {
+        fabWrap.classList.remove('open');
+        fabBtn.setAttribute('aria-expanded', 'false');
+      }));
+
+      /* ================= FORM VALIDATION & SECURITY ================= */
+      const methodSelect = $('#field-method');
+      const contactInput = $('#field-contact');
+      const contactLabel = $('#contact-value-label');
+
+      function updateContactMethodField() {
+        const m = methodSelect.value;
+        if (m === 'email') {
+          contactLabel.textContent = lang === 'ru' ? 'Электронная почта' : 'Email address';
+          contactInput.type = 'email';
+          contactInput.placeholder = 'you@example.com';
+        } else if (m === 'telegram') {
+          contactLabel.textContent = lang === 'ru' ? 'Ник в Telegram' : 'Telegram handle';
+          contactInput.type = 'text';
+          contactInput.placeholder = '@username';
+        } else if (m === 'max') {
+          contactLabel.textContent = lang === 'ru' ? 'Контакт MAX' : 'MAX contact';
+          contactInput.type = 'text';
+          contactInput.placeholder = '@username / ID';
+        } else {
+          contactLabel.textContent = lang === 'ru' ? 'Номер телефона' : 'Phone number';
+          contactInput.type = 'tel';
+          contactInput.placeholder = '+7 (999) 000-00-00';
+        }
+      }
+      methodSelect.addEventListener('change', updateContactMethodField);
+
+      $('#field-comment').addEventListener('input', e => {
+        $('#comment-counter').textContent = e.target.value.length + ' / 1000';
+      });
+
+      $('#focus-form-btn').addEventListener('click', () => {
+        $('#field-name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => $('#field-name').focus(), 400);
+      });
+
+      $('#brief-form').addEventListener('submit', e => {
+        e.preventDefault();
+        // Honeypot check
+        if ($('#company_website').value.trim() !== '') return;
+
+        // Rate limit (15s)
+        const now = Date.now();
+        if (now - lastSubmitTime < 15000) {
+          showToast(lang === 'ru' ? 'Подождите 15 секунд перед повторной отправкой' : 'Please wait 15 seconds before resubmitting');
+          return;
+        }
+
+        const name = $('#field-name').value.trim();
+        const method = methodSelect.value;
+        const contact = contactInput.value.trim();
+        const service = $('#field-service').value;
+        const comment = $('#field-comment').value.trim();
+        const consent = $('#field-consent').checked;
+
+        $('#err-name').textContent = '';
+        $('#err-contact').textContent = '';
+        $('#err-consent').textContent = '';
+
+        let ok = true;
+        if (name.length < 2) {
+          $('#err-name').textContent = lang === 'ru' ? 'Введите имя (минимум 2 символа).' : 'Enter your name (min 2 chars).';
+          ok = false;
+        }
+        if (contact.length < 3) {
+          $('#err-contact').textContent = lang === 'ru' ? 'Укажите корректный контакт.' : 'Enter a valid contact.';
+          ok = false;
+        } else if (method === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+          $('#err-contact').textContent = lang === 'ru' ? 'Введите корректный email.' : 'Enter a valid email address.';
+          ok = false;
+        }
+        if (!consent) {
+          $('#err-consent').textContent = lang === 'ru' ? 'Необходимо согласие на обработку данных.' : 'Consent is required.';
+          ok = false;
+        }
+        if (!ok) return;
+
+        lastSubmitTime = now;
+        const ticket = '#KN-' + Math.floor(1000 + Math.random() * 9000);
+        try {
+          const saved = JSON.parse(localStorage.getItem('kinet_briefs') || '[]');
+          saved.push({ ticket, name, method, contact, service, comment, ts: new Date().toISOString() });
+          localStorage.setItem('kinet_briefs', JSON.stringify(saved.slice(-10)));
+        } catch (_) {}
+
+        $('#ticket-code').textContent = ticket;
+        const summary = $('#confirm-summary');
+        summary.innerHTML = '';
+        const rows = [
+          [lang === 'ru' ? 'Имя: ' : 'Name: ', name],
+          [lang === 'ru' ? 'Контакт: ' : 'Contact: ', contact],
+          [lang === 'ru' ? 'Услуга: ' : 'Service: ', service]
+        ];
+        if (comment) rows.push([lang === 'ru' ? 'Комментарий: ' : 'Notes: ', comment]);
+        rows.forEach(([k, v]) => {
+          const div = document.createElement('div');
+          const strong = document.createElement('strong');
+          strong.style.color = '#fff';
+          strong.textContent = k;
+          div.append(strong, document.createTextNode(v));
+          summary.appendChild(div);
+        });
+
+        $('#brief-form').hidden = true;
+        $('#brief-confirmation').hidden = false;
+        showToast((lang === 'ru' ? 'Заявка принята: ' : 'Brief received: ') + ticket);
+      });
+
+      $('#reset-form-btn').addEventListener('click', () => {
+        $('#brief-form').reset();
+        $('#comment-counter').textContent = '0 / 1000';
+        $('#brief-form').hidden = false;
+        $('#brief-confirmation').hidden = true;
+      });
+
+      /* ================= COPY EMAIL ================= */
+      $('#copy-email-btn').addEventListener('click', () => {
+        const temp = document.createElement('textarea');
+        temp.value = 'hello@kinet.studio';
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(temp);
+        showToast(lang === 'ru' ? 'Скопировано: hello@kinet.studio' : 'Copied: hello@kinet.studio');
+      });
+
+      /* ================= COOKIE BANNER ================= */
+      const cookieBanner = $('#cookie-banner');
+      if (!localStorage.getItem('kinet_cookie_ok')) {
+        setTimeout(() => cookieBanner.classList.remove('hidden'), 600);
+      }
+      $('#cookie-accept').addEventListener('click', () => {
+        localStorage.setItem('kinet_cookie_ok', '1');
+        cookieBanner.classList.add('hidden');
+        showToast(lang === 'ru' ? 'Настройки cookie сохранены' : 'Cookie preference saved');
+      });
+
+      /* ================= LANGUAGE SWITCHER ================= */
+      $$('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          lang = btn.dataset.lang;
+          localStorage.setItem('kinet_lang', lang);
+          applyLang();
+        });
+      });
+
+      /* ================= ESCAPE KEY ================= */
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeAllModals();
+          closeMenu();
+          fabWrap.classList.remove('open');
+        }
+      });
+
+      /* ================= SCROLL REVEAL ================= */
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            if (en.isIntersecting) {
+              en.target.classList.add('visible');
+              io.unobserve(en.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        $$('.reveal').forEach(el => io.observe(el));
+      } else {
+        $$('.reveal').forEach(el => el.classList.add('visible'));
+      }
+
+      /* ================= AMBIENT SAKURA PETALS CANVAS ================= */
+      const canvas = $('#ambient-canvas');
+      const ctx = canvas.getContext('2d');
+      let petals = [];
+      let rafId = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      function initPetals() {
+        petals = Array.from({ length: 24 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 3 + Math.random() * 5,
+          vx: -0.4 + Math.random() * 0.8,
+          vy: 0.4 + Math.random() * 0.9,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.02,
+          a: 0.25 + Math.random() * 0.4
+        }));
+      }
+      function drawPetals() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        petals.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          if (p.y > canvas.height + 16) { p.y = -16; p.x = Math.random() * canvas.width; }
+          if (p.x < -16) p.x = canvas.width + 16;
+          if (p.x > canvas.width + 16) p.x = -16;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = 'rgba(225, 29, 72, ' + p.a + ')';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+        rafId = requestAnimationFrame(drawPetals);
+      }
+
+      $('#anim-toggle').addEventListener('click', () => {
+        const active = document.body.classList.toggle('animations-on');
+        $('#anim-toggle').setAttribute('aria-pressed', String(active));
+        $('#anim-toggle-label').textContent = active ? i18n[lang].anim_off : i18n[lang].anim_on;
+        if (active) {
+          resizeCanvas();
+          if (!petals.length) initPetals();
+          if (!rafId) drawPetals();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      /* ================= INIT ================= */
+      applyLang();
+    })();
+  </script>
+</body>
+</html>
